@@ -77,6 +77,7 @@ The product solves this by centralizing student identity, public project and ach
 5. The student dashboard shows the resume link status and provides view/download actions when a resume is linked.
 6. The student dashboard shows a compact leaderboard preview centered on the current student, including nearby ranks, solved counts, and points.
 7. The current student's LeetCode activity status is shown in a separate dashboard card.
+8. Students can enable or disable email notifications about their LeetCode inactive status.
 
 ### 6.3 Public portfolio experience
 1. Users can browse all students or view a single profile by user ID.
@@ -94,6 +95,7 @@ The product solves this by centralizing student identity, public project and ach
 2. Mentors can assign or manage squad memberships.
 3. Mentors can review queued suspicious submissions and approve or reject them.
 4. Approved students can resume normal leaderboard visibility; rejected or pending cases remain controlled.
+5. Mentors can enable or disable the daily squad activity report email.
 
 ### 6.6 External integrations
 1. The app fetches GitHub stats by extracting a username from a profile URL.
@@ -105,6 +107,12 @@ The product solves this by centralizing student identity, public project and ach
 2. The student is temporarily suspended from public leaderboard visibility.
 3. The mentor review queue shows the review state and allows approval or rejection decisions.
 4. The student receives a pending-review state in the dashboard experience.
+
+### 6.8 Email notification preferences
+1. Students can manage the email reminder sent when their LeetCode activity is marked inactive.
+2. Mentors can manage the daily squad inactivity and profile-setup report.
+3. Preferences are saved to the user's profile and are respected by scheduled email delivery.
+4. Both notifications remain enabled by default to preserve existing behavior.
 
 ## 7. Non-functional requirements
 

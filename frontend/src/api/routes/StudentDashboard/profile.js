@@ -47,6 +47,30 @@ export async function updateProfile(params) {
     }
 }
 
+export async function saveEmailNotificationPreference(enabled) {
+    const token = await jwt();
+    if (!token) {
+        throw new Error("No active session found. Please sign in again.");
+    }
+
+    try {
+        const response = await apiClient.put(
+            "/student/dashboard/email-notification-preference",
+            { enabled },
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                }
+            }
+        );
+        return response.data.email_inactivity_notifications_enabled;
+    } catch (error) {
+        console.error("Error updating email notification preference:", error);
+        throw error;
+    }
+}
+
 export async function getProjects() {
     const token = await jwt();
 

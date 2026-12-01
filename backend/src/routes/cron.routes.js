@@ -1150,6 +1150,22 @@ async function notifyMentorsAboutInactiveStudents() {
       return;
     }
 
+    const { data: mentorProfiles, error: mentorProfilesError } = await supabaseAdmin
+      .from("profiles")
+      .select("user_id, email_daily_report_enabled")
+      .in("user_id", Array.from(mentorIdsToNotify));
+
+    if (mentorProfilesError) {
+      throw mentorProfilesError;
+    }
+
+    const mentorEmailPreferenceById = new Map(
+      (mentorProfiles || []).map((profile) => [
+        String(profile.user_id),
+        profile.email_daily_report_enabled !== false,
+      ]),
+    );
+
     // --------------------------------------------------------
     // 6. GET MENTOR DATA FROM SUPABASE AUTH ADMIN
     // --------------------------------------------------------
@@ -1182,6 +1198,9 @@ async function notifyMentorsAboutInactiveStudents() {
             "Mentor",
 
           kalvium_email: user.email,
+
+          email_daily_report_enabled:
+            mentorEmailPreferenceById.get(String(mentorId)) ?? true,
         };
       } catch (err) {
         console.error(
@@ -1248,6 +1267,7 @@ async function notifyMentorsAboutInactiveStudents() {
         const mentor = mentorDataMap[mentorId];
 
         if (!mentor) continue;
+        if (!mentor.email_daily_report_enabled) continue;
 
         const mentorEmail = mentor.kalvium_email;
 
@@ -1284,6 +1304,7 @@ async function notifyMentorsAboutInactiveStudents() {
         const mentor = mentorDataMap[mentorId];
 
         if (!mentor) continue;
+        if (!mentor.email_daily_report_enabled) continue;
 
         const mentorEmail = mentor.kalvium_email;
 
@@ -1542,7 +1563,7 @@ async function notifyInactiveStudentsDirectly() {
 
     const { data: studentProfiles, error: profilesError } = await supabaseAdmin
       .from("profiles")
-      .select("user_id, name, kalvium_email")
+      .select("user_id, name, kalvium_email, email_inactivity_notifications_enabled")
       .in("user_id", inactiveUserIds);
 
     if (profilesError) {
@@ -1567,6 +1588,10 @@ async function notifyInactiveStudentsDirectly() {
 
     for (const record of inactiveRecords) {
       const profile = profileMap[record.user_id];
+      if (profile?.email_inactivity_notifications_enabled === false) {
+        skippedCount++;
+        continue;
+      }
 
       const studentName = profile?.name?.trim() || "Student";
 

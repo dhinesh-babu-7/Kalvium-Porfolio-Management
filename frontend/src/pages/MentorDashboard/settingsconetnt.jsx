@@ -1,13 +1,21 @@
-import React, { useState, useEffect } from "react";
-import { X, Plus } from "lucide-react";
-import { getSquads, saveSquad } from "../../api/routes/MentorDashboard/main.js";
+import { useState, useEffect } from "react";
+import { X, Plus, Mail } from "lucide-react";
+import {
+  getEmailNotificationPreference,
+  getSquads,
+  saveEmailNotificationPreference,
+  saveSquad,
+} from "../../api/routes/MentorDashboard/main.js";
 import "./settingscontent.css";
 
-export default function SettingsContent({ profile }) {
+export default function SettingsContent() {
   const [squads, setSquads] = useState([]);
   const [inputVal, setInputVal] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [dailyReportEnabled, setDailyReportEnabled] = useState(null);
+  const [preferenceLoadFailed, setPreferenceLoadFailed] = useState(false);
+  const [savingPreference, setSavingPreference] = useState(false);
 
   // Floating Toast States
   const [toastMessage, setToastMessage] = useState("");
@@ -17,7 +25,6 @@ export default function SettingsContent({ profile }) {
   // Toast Auto-Dismiss Display Timer
   useEffect(() => {
     if (!toastMessage) return;
-    setIsExiting(false);
     const displayTimer = setTimeout(() => setIsExiting(true), 3500);
     return () => clearTimeout(displayTimer);
   }, [toastMessage]);
@@ -27,7 +34,6 @@ export default function SettingsContent({ profile }) {
     if (!isExiting) return;
     const exitTimer = setTimeout(() => {
       setToastMessage("");
-      setIsExiting(false);
     }, 400);
     return () => clearTimeout(exitTimer);
   }, [isExiting]);
@@ -43,7 +49,12 @@ export default function SettingsContent({ profile }) {
     async function fetchSquads() {
       try {
         setLoading(true);
-        const response = await getSquads();
+        const [squadResult, preferenceResult] = await Promise.allSettled([
+          getSquads(),
+          getEmailNotificationPreference(),
+        ]);
+        if (squadResult.status === "rejected") throw squadResult.reason;
+        const response = squadResult.value;
         
         // Safely extract array regardless of API payload format
         const rawSquads = Array.isArray(response)
@@ -52,8 +63,15 @@ export default function SettingsContent({ profile }) {
 
         // Normalize all squad items to String for uniform comparison
         setSquads(rawSquads.map(String));
+        if (preferenceResult.status === "fulfilled") {
+          setDailyReportEnabled(preferenceResult.value !== false);
+        } else {
+          console.error("Failed to load daily report preference:", preferenceResult.reason);
+          setPreferenceLoadFailed(true);
+          showToast("Failed to load email preference.", "error");
+        }
       } catch (error) {
-        console.error("Failed to load squads:", error);
+        console.error("Failed to load squad preferences:", error);
         showToast("Failed to load squad preferences.", "error");
         setSquads([]);
       } finally {
@@ -101,6 +119,25 @@ export default function SettingsContent({ profile }) {
     }
   };
 
+  const handleDailyReportToggle = async (event) => {
+    const enabled = event.target.checked;
+    const previousValue = dailyReportEnabled;
+    setDailyReportEnabled(enabled);
+    setSavingPreference(true);
+
+    try {
+      const savedValue = await saveEmailNotificationPreference(enabled);
+      setDailyReportEnabled(savedValue !== false);
+      showToast("Email preference updated.", "success");
+    } catch (error) {
+      console.error("Failed to update daily report preference:", error);
+      setDailyReportEnabled(previousValue);
+      showToast("Failed to update email preference. Please try again.", "error");
+    } finally {
+      setSavingPreference(false);
+    }
+  };
+
   const safeSquadsList = Array.isArray(squads) ? squads : [];
 
   return (
@@ -123,6 +160,36 @@ export default function SettingsContent({ profile }) {
         <h1>Settings</h1>
         <p>Manage your mentor profile and account preferences.</p>
       </header>
+
+      <div className="settings-card">
+        <h3>Email Notifications</h3>
+        <div className="settings-notification-row">
+          <div className="settings-notification-copy">
+            <Mail size={18} aria-hidden="true" />
+            <div>
+              <strong>Daily squad report</strong>
+              <p>Receive the daily email summary about your squad’s LeetCode activity.</p>
+            </div>
+          </div>
+          {dailyReportEnabled === null && !preferenceLoadFailed ? (
+            <span className="settings-loading">Loading preference...</span>
+          ) : preferenceLoadFailed ? (
+            <span className="settings-loading" role="alert">Could not load preference. Refresh to try again.</span>
+          ) : (
+            <label className="settings-switch">
+              <input
+                type="checkbox"
+                role="switch"
+                aria-label="Daily squad report email notifications"
+                checked={dailyReportEnabled}
+                onChange={handleDailyReportToggle}
+                disabled={savingPreference}
+              />
+              <span className="settings-switch-track" aria-hidden="true" />
+            </label>
+          )}
+        </div>
+      </div>
 
       <div className="settings-card">
         <h3>Profile Preferences</h3>

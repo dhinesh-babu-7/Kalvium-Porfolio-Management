@@ -37,7 +37,11 @@ import "./EditProfile.css";
 import "./achievements.css";
 
 import DashboardTab from "./DashboardTab.jsx";
-import { getProfile, updateProfile } from "../../api/routes/StudentDashboard/profile.js";
+import {
+  getProfile,
+  saveEmailNotificationPreference,
+  updateProfile,
+} from "../../api/routes/StudentDashboard/profile.js";
 import Projects from "./Projects.jsx";
 import AchievementsTab from "./AchievementsTab.jsx";
 import Practise from "./practise.jsx";
@@ -853,7 +857,13 @@ export default function ProfileTab({
 
             {activeNav === "Settings" && (
               <div className="pm-tab-full">
-                <SettingsTab email={getProp("kalvium_email", "kalviumEmail")} />
+                <SettingsTab
+                  email={getProp("kalvium_email", "kalviumEmail")}
+                  initialEnabled={profile.email_inactivity_notifications_enabled}
+                  onPreferenceChange={(enabled) =>
+                    handleProfileChange("email_inactivity_notifications_enabled", enabled)
+                  }
+                />
               </div>
             )}
           </div>
@@ -953,24 +963,74 @@ function ProjectsTab() {
   );
 }
 
-function SettingsTab({ email }) {
+function SettingsTab({ email, initialEnabled, onPreferenceChange }) {
+  const [enabled, setEnabled] = useState(initialEnabled !== false);
+  const [saving, setSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const handleToggle = async (event) => {
+    const nextEnabled = event.target.checked;
+    const previousEnabled = enabled;
+    setEnabled(nextEnabled);
+    setSaving(true);
+    setErrorMessage("");
+
+    try {
+      const savedEnabled = await saveEmailNotificationPreference(nextEnabled);
+      setEnabled(savedEnabled !== false);
+      onPreferenceChange(savedEnabled !== false);
+    } catch (error) {
+      console.error("Failed to save student email preference:", error);
+      setEnabled(previousEnabled);
+      setErrorMessage("Could not save your preference. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
-    <div className="pm-placeholder-card">
-      <div className="pm-placeholder-icon-wrap icon-slate">
-        <Settings size={28} />
+    <section className="pm-settings-card" aria-labelledby="student-settings-title">
+      <header className="pm-settings-heading">
+        <div className="pm-placeholder-icon-wrap icon-slate">
+          <Settings size={24} />
+        </div>
+        <div>
+          <h2 id="student-settings-title">Account Settings</h2>
+          <p>Choose which account emails you want to receive.</p>
+        </div>
+      </header>
+
+      <div className="pm-settings-notification">
+        <div className="pm-settings-notification-copy">
+          <Mail size={19} aria-hidden="true" />
+          <div>
+            <h3>LeetCode inactivity emails</h3>
+            <p>
+              Get an email when your account is marked inactive, with a reminder
+              to review your LeetCode activity.
+            </p>
+          </div>
+        </div>
+        <label className="pm-settings-switch">
+          <input
+            type="checkbox"
+            role="switch"
+            aria-label="LeetCode inactivity email notifications"
+            checked={enabled}
+            onChange={handleToggle}
+            disabled={saving}
+          />
+          <span className="pm-settings-switch-track" aria-hidden="true" />
+        </label>
       </div>
-      <div className="pm-placeholder-title-row">
-        <h2>Account Settings</h2>
-        <ComingSoonBadge />
-      </div>
-      <p className="pm-placeholder-description">
-        We still don't know what to add here. But we will add something
-      </p>
+
+      {saving && <p className="pm-settings-status" role="status">Saving preference…</p>}
+      {errorMessage && <p className="pm-settings-error" role="alert">{errorMessage}</p>}
       {email && (
         <p className="pm-linked-email">
           Account linked email: <strong>{email}</strong>
         </p>
       )}
-    </div>
+    </section>
   );
 }
