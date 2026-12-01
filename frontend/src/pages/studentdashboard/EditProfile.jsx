@@ -1,5 +1,6 @@
 import getCroppedImg from "../../utils/cropImage";
 import ImageCropper from "../../components/ImageCropper";
+import ThemeToggle from "../../components/ThemeToggle.jsx";
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -85,6 +86,7 @@ export default function ProfileTab({
   const [isCollapsed, setIsCollapsed] = useState(false);
   // Mobile hamburger (<=768px): nav rows are hidden until the menu opens.
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileClosing, setMobileClosing] = useState(false);
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches
   );
@@ -93,16 +95,45 @@ export default function ProfileTab({
     const mq = window.matchMedia("(max-width: 768px)");
     const onChange = (e) => {
       setIsMobile(e.matches);
-      if (e.matches) setIsCollapsed(false); // sidebar always expanded on mobile
-      else setMobileOpen(false); // menu state irrelevant on desktop
+      if (e.matches) {
+        setIsCollapsed(false); // sidebar always expanded on mobile
+      } else {
+        setMobileOpen(false); // menu state irrelevant on desktop
+        setMobileClosing(false);
+      }
     };
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        setMobileClosing(true);
+      }
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileOpen]);
+
   const handleSidebarToggle = () => {
-    if (isMobile) setMobileOpen((open) => !open);
-    else setIsCollapsed((collapsed) => !collapsed);
+    if (isMobile) {
+      if (mobileOpen) {
+        setMobileOpen(false);
+        setMobileClosing(true);
+      } else {
+        setMobileClosing(false);
+        setMobileOpen(true);
+      }
+    } else {
+      setIsCollapsed((collapsed) => !collapsed);
+    }
+  };
+  const closeMobileMenu = () => {
+    setMobileOpen(false);
+    setMobileClosing(true);
   };
   const [profile, setProfile] = useState(profileData || {});
   const [image, setImage] = useState(null);
@@ -114,6 +145,8 @@ export default function ProfileTab({
 
   const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
   const [preview, setPreview] = useState("");
+  const [avatarErrorSrc, setAvatarErrorSrc] = useState("");
+  const avatarSrc = preview || profile.avatar_url || "";
 
   const [isLoading, setIsLoading] = useState(initialLoading);
   const [isSaving, setIsSaving] = useState(false);
@@ -458,7 +491,22 @@ export default function ProfileTab({
           </div>
         )}
 
-        <aside className={`pm-sidebar ${isCollapsed ? "is-collapsed" : ""} ${mobileOpen ? "is-mobile-open" : ""}`}>
+        {(mobileOpen || mobileClosing) && (
+          <button
+            type="button"
+            className={`pm-sidebar-backdrop ${mobileClosing ? "is-closing" : ""}`}
+            aria-label="Close navigation menu"
+            onClick={closeMobileMenu}
+          />
+        )}
+        <aside
+          id="student-dashboard-navigation"
+          className={`pm-sidebar ${isCollapsed ? "is-collapsed" : ""} ${mobileOpen ? "is-mobile-open" : mobileClosing ? "is-mobile-closing" : ""}`}
+          aria-label="Student dashboard navigation"
+          onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget) setMobileClosing(false);
+          }}
+        >
           <div className="pm-brand-header">
             {!isCollapsed && (
               <div className="pm-brand">
@@ -477,6 +525,7 @@ export default function ProfileTab({
               onClick={handleSidebarToggle}
               title={isMobile ? (mobileOpen ? "Close menu" : "Open menu") : isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
               aria-label={isMobile ? (mobileOpen ? "Close menu" : "Open menu") : "Toggle Sidebar"}
+              aria-controls="student-dashboard-navigation"
               aria-expanded={isMobile ? mobileOpen : !isCollapsed}
             >
               {isMobile ? (
@@ -497,7 +546,7 @@ export default function ProfileTab({
                 className={`pm-nav-item ${activeNav === label ? "is-active" : ""}`}
                 onClick={() => {
                   setActiveNav(label);
-                  if (isMobile) setMobileOpen(false);
+                  if (isMobile) closeMobileMenu();
                 }}
                 title={isCollapsed ? label : ""}
               >
@@ -519,7 +568,7 @@ export default function ProfileTab({
               rel="noopener noreferrer"
               title={isCollapsed ? "AttendFlow (opens in a new tab)" : ""}
               onClick={() => {
-                if (isMobile) setMobileOpen(false);
+                if (isMobile) closeMobileMenu();
               }}
             >
               <CalendarCheck size={18} strokeWidth={2} />
@@ -554,6 +603,7 @@ export default function ProfileTab({
               </div>
             </div>
             <div className="pm-topbar-actions">
+              <ThemeToggle />
               <a href="/" className="pm-home-btn">
                 <Home size={16} />
                 <span>Back to Home</span>
@@ -602,15 +652,23 @@ export default function ProfileTab({
                       <div className="pm-profile-photo-container">
 
                         <div className="pm-profile-photo">
-                          <img
-                            src={preview || profile.avatar_url || "/default-avatar.png"}
-                            alt="Profile"
-                            className="pm-profile-img"
-                          />
+                          <div className="pm-profile-placeholder" aria-hidden="true">
+                            <User size={34} strokeWidth={1.6} />
+                            <span>Add photo</span>
+                          </div>
+                          {avatarSrc && avatarErrorSrc !== avatarSrc && (
+                            <img
+                              src={avatarSrc}
+                              alt={`${profile.full_name || "Student"} profile`}
+                              className="pm-profile-img"
+                              onError={() => setAvatarErrorSrc(avatarSrc)}
+                            />
+                          )}
 
                           <button
                             type="button"
                             className="pm-photo-edit"
+                            aria-label="Upload profile photo"
                             onClick={() => document.getElementById("profile-upload").click()}
                           >
                             <Upload size={12} />

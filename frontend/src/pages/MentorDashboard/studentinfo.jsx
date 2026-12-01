@@ -56,11 +56,13 @@ const StudentsSection = () => {
           <p>Manage your assigned students.</p>
         </div>
 
-        <div className="search-box">
+        <div className="search-box site-search">
           <FiSearch />
           <input
             type="text"
             placeholder="Search students..."
+            className="site-search-field"
+            aria-label="Search students"
           />
         </div>
       </div>

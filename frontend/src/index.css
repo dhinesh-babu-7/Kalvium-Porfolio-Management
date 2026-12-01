@@ -1,0 +1,1235 @@
+:root {
+  color-scheme: light;
+  --app-bg: #f8fafc;
+  --app-panel: #ffffff;
+  --app-panel-muted: #f1f5f9;
+  --app-border: #e2e8f0;
+  --app-text: #0f172a;
+  --app-text-secondary: #334155;
+  --app-text-muted: #64748b;
+  --app-text-faint: #94a3b8;
+  --skeleton-base: #e2e8f0;
+  --skeleton-highlight: #f8fafc;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --app-bg: #111820;
+  --app-panel: #1c2733;
+  --app-panel-muted: #253241;
+  --app-border: #3a4858;
+  --app-text: #e8edf3;
+  --app-text-secondary: #d0d8e2;
+  --app-text-muted: #aab6c4;
+  --app-text-faint: #8d9aaa;
+  --skeleton-base: #2a3643;
+  --skeleton-highlight: #394755;
+
+  --kalvium-border: #3a4858;
+  --kalvium-border-subtle: #2c3947;
+  --kalvium-bg: #111820;
+  --kalvium-card-bg: #1c2733;
+  --text-primary: #e8edf3;
+  --text-secondary: #d0d8e2;
+  --text-muted: #aab6c4;
+  --text-subtle: #8d9aaa;
+
+  --pm-bg: #111820;
+  --pm-panel: #1c2733;
+  --pm-panel-muted: #253241;
+  --pm-border: #3a4858;
+  --pm-text: #e8edf3;
+  --pm-text-muted: #aab6c4;
+  --pm-text-faint: #8d9aaa;
+  --pm-red-light: #3a1c27;
+
+  --primary-red: #ff6b6b;
+  --primary-red-hover: #ef4444;
+  --dark-bg: #111820;
+  --card-bg: #1c2733;
+  --text-main: #e8edf3;
+  --border-light: #3a4858;
+
+  --accent-green: #6ee7b7;
+  --accent-green-bg: #12382f;
+  --accent-green-border: #23614d;
+  --accent-amber: #fbbf24;
+  --accent-amber-text: #fcd34d;
+  --accent-amber-bg: #3b2b13;
+  --accent-amber-border: #70521c;
+  --accent-red: #fca5a5;
+  --accent-red-bg: #3b1b24;
+  --accent-red-border: #71323e;
+  --accent-blue: #93c5fd;
+  --accent-blue-bg: #21364a;
+  --accent-blue-border: #2b4d74;
+  --accent-purple: #c4b5fd;
+  --accent-purple-bg: #2a2148;
+  --accent-purple-border: #514078;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body,
+#root {
+  background-color: var(--app-bg);
+  color: var(--app-text);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--app-panel);
+  color: var(--app-text);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.theme-toggle:hover {
+  border-color: #ef4444;
+  color: #ef4444;
+  transform: translateY(-1px);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid #ef4444;
+  outline-offset: 3px;
+}
+
+.header .theme-toggle {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+}
+
+.header .theme-toggle:hover {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.search-box.site-search {
+  min-width: 0;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.search-box.site-search:focus-within {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14);
+  background-color: #fff;
+}
+
+.search-box.site-search .site-search-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  box-shadow: none;
+  appearance: none;
+  background: transparent;
+  color: #0f172a;
+  font: inherit;
+}
+
+.search-box.site-search .site-search-field:focus,
+.search-box.site-search .site-search-field:focus-visible {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+
+.search-box.site-search .site-search-field::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+}
+
+.site-search-field:focus {
+  border-color: #ef4444;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14);
+}
+
+.filter-box.site-filter {
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.filter-box.site-filter:focus-within {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14);
+  background-color: #fff;
+}
+
+html[data-theme="dark"] .students-page-container,
+html[data-theme="dark"] .leaderboard-page,
+html[data-theme="dark"] .mentor-dashboard {
+  background-color: var(--app-bg);
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .student-card,
+html[data-theme="dark"] .content-card,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .student-roster-card,
+html[data-theme="dark"] .assigned-student-card,
+html[data-theme="dark"] .modal-card {
+  border-color: var(--app-border);
+  background-color: var(--app-panel);
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .student-card .student-name,
+html[data-theme="dark"] .header-text h1,
+html[data-theme="dark"] .student-roster-name-block h3,
+html[data-theme="dark"] .student-leetcode-stats strong,
+html[data-theme="dark"] .pm-welcome-name {
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .student-role,
+html[data-theme="dark"] .header-text p,
+html[data-theme="dark"] .results-info,
+html[data-theme="dark"] .student-roster-email,
+html[data-theme="dark"] .student-roster-name-block p {
+  color: var(--app-text-muted);
+}
+
+html[data-theme="dark"] .skill-tag,
+html[data-theme="dark"] .student-leetcode-stats,
+html[data-theme="dark"] .filters-row select,
+html[data-theme="dark"] .search-bar,
+html[data-theme="dark"] .search-box.site-search,
+html[data-theme="dark"] .filter-box.site-filter {
+  border-color: var(--app-border);
+  background-color: var(--app-panel-muted);
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .skill-tag {
+  border-color: var(--app-border);
+  color: var(--app-text-secondary);
+}
+
+html[data-theme="dark"] .search-box.site-search .site-search-field,
+html[data-theme="dark"] .search-bar,
+html[data-theme="dark"] .filters-row select {
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .student-roster-card .table-action-btn,
+html[data-theme="dark"] .platform-chip {
+  border-color: var(--app-border);
+  background-color: var(--app-panel-muted);
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .mentor-dashboard :is(
+  .content-toolbar,
+  .modal-filters,
+  .table-wrapper,
+  .table-container,
+  .table-scroll,
+  .questions-detail-table-wrapper,
+  .empty-message-box
+) {
+  border-color: var(--app-border);
+  background-color: var(--app-panel-muted);
+  color: var(--app-text-secondary);
+}
+
+html[data-theme="dark"] .dt-stat-item {
+  border-color: var(--app-border);
+}
+
+html[data-theme="dark"] .dt-stat-left,
+html[data-theme="dark"] .dt-section-eyebrow,
+html[data-theme="dark"] .dt-leaderboard-caption,
+html[data-theme="dark"] .dt-leaderboard-rank {
+  color: var(--app-text-muted) !important;
+}
+
+html[data-theme="dark"] .dt-leaderboard-columns,
+html[data-theme="dark"] .dt-leaderboard-empty {
+  border-color: var(--app-border);
+  background: var(--app-panel-muted);
+  color: var(--app-text-secondary);
+}
+
+html[data-theme="dark"] .dt-monthly-section h3,
+html[data-theme="dark"] .dt-monthly-header h3 {
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .dt-leaderboard-student span {
+  border: 1px solid #70521c;
+  background: #3b2b13;
+  color: #fde68a;
+}
+
+html[data-theme="dark"] .dt-activity-value.is-active,
+html[data-theme="dark"] .dt-resume-status.is-linked {
+  color: #6ee7b7;
+}
+
+html[data-theme="dark"] .dt-activity-value.is-inactive {
+  color: #fca5a5;
+}
+
+html[data-theme="dark"] .pm-topbar {
+  border-color: var(--app-border);
+  background: rgba(28, 39, 51, 0.96);
+}
+
+html[data-theme="dark"] .mentor-dashboard :is(th, td) {
+  border-color: var(--app-border);
+  color: var(--app-text-secondary);
+}
+
+html[data-theme="dark"] .mentor-dashboard th {
+  background-color: var(--app-panel-muted);
+  color: var(--app-text-muted);
+}
+
+html[data-theme="dark"] .pm-topbar {
+  border-color: var(--app-border);
+  background: rgba(28, 39, 51, 0.96);
+}
+
+html[data-theme="dark"] :is(
+  .dt-card,
+  .dt-leaderboard-section,
+  .dt-leaderboard-row,
+  .dt-activity-card,
+  .dt-status-section,
+  .dt-status-item,
+  .resume-card,
+  .dt-loading-panel,
+  .projects-container .card,
+  .project-card,
+  .achievement-card,
+  .modal-content,
+  .practise-overall-progress,
+  .practise-belt-card,
+  .practise-open-belt,
+  .practise-topic-card,
+  .practise-topic-summary,
+  .practise-topic-body,
+  .practise-problem
+) {
+  border-color: var(--app-border);
+  background-color: var(--app-panel);
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] :is(
+  .dt-leaderboard-columns,
+  .dt-status-item,
+  .dt-stat-item,
+  .practise-topic-number,
+  .practise-resource-link,
+  .practise-belt-topic-total
+) {
+  border-color: var(--app-border);
+  background-color: var(--app-panel-muted);
+  color: var(--app-text-secondary);
+}
+
+html[data-theme="dark"] :is(
+  .dt-card-title,
+  .dt-leaderboard-header h3,
+  .dt-status-heading,
+  .dt-activity-card h3,
+  .dt-stat-right,
+  .dt-leaderboard-student strong,
+  .projects-title,
+  .project-card h3,
+  .achievement-title,
+  .practise-header h1,
+  .practise-section-heading h2,
+  .practise-open-belt-header h2,
+  .practise-topic-name strong,
+  .practise-topic-body h3
+) {
+  color: var(--app-text) !important;
+}
+
+html[data-theme="dark"] :is(
+  .dt-stat-left,
+  .dt-fallback-text,
+  .dt-section-eyebrow,
+  .dt-leaderboard-caption,
+  .dt-leaderboard-rank,
+  .dt-activity-description,
+  .dt-status-label,
+  .resume-card p,
+  .project-card p,
+  .project-team-tags,
+  .achievement-description,
+  .achievement-date,
+  .practise-header-description,
+  .practise-muted,
+  .practise-belt-subtitle,
+  .practise-belt-count,
+  .practise-topic-name small,
+  .practise-topic-status,
+  .practise-resource-section > p,
+  .practise-problems-section > p,
+  .practise-problem-text > span
+) {
+  color: var(--app-text-muted);
+}
+
+html[data-theme="dark"] :is(
+  .project-github-link,
+  .project-external-link,
+  .achievement-external-link,
+  .desc-toggle-btn,
+  .practise-resource-action
+) {
+  color: #93c5fd;
+}
+
+html[data-theme="dark"] .form-group label,
+html[data-theme="dark"] .optional-tag {
+  color: var(--app-text-muted);
+}
+
+html[data-theme="dark"] :is(
+  .filters-row select,
+  .pm-select,
+  .modal-form input,
+  .modal-form textarea
+) {
+  border-color: var(--app-border);
+  background-color: var(--app-panel-muted);
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .practise-page {
+  background: var(--app-bg);
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .practise-topic-summary:hover,
+html[data-theme="dark"] .practise-resource-link:hover {
+  background: #314052;
+}
+
+html[data-theme="dark"] .theme-toggle {
+  border-color: var(--app-border);
+  background: var(--app-panel-muted);
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] :is(
+  .hero,
+  .highlights,
+  .how-it-works,
+  .about-platform,
+  .features,
+  .why-section,
+  .featured-container,
+  .cta-band,
+  .login-right-side,
+  .privacy-policy,
+  .all-projects-page,
+  .project-detail-page
+) {
+  background-color: var(--app-bg);
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] :is(
+  .hero__media-card,
+  .how-it-works__card,
+  .features__card,
+  .highlights__card,
+  .about-platform__container,
+  .about-platform__media,
+  .why-item,
+  .stats-bar,
+  .google-login-card,
+  .top-header,
+  .public-project-card,
+  .project-detail-card,
+  .all-projects-empty,
+  .project-detail-fallback,
+  .empty-state__card
+) {
+  border-color: var(--app-border);
+  background-color: var(--app-panel);
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] :is(
+  .hero,
+  .highlights,
+  .how-it-works,
+  .about-platform,
+  .features,
+  .why-section,
+  .featured-container,
+  .privacy-policy,
+  .all-projects-page,
+  .project-detail-page
+) :is(h1, h2, h3, h4, p, li) {
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] :is(
+  .hero__description,
+  .how-it-works__card p,
+  .features__card p,
+  .about-platform__desc,
+  .privacy-policy h1 + p,
+  .all-projects-subtitle
+) {
+  color: var(--app-text-muted);
+}
+
+html[data-theme="dark"] .privacy-policy h2,
+html[data-theme="dark"] .privacy-policy h3,
+html[data-theme="dark"] .privacy-policy h4 {
+  border-color: var(--app-border);
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .privacy-policy a {
+  color: #fca5a5;
+}
+
+html[data-theme="dark"] .google-login-card p,
+html[data-theme="dark"] .top-header p {
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .login-right-side {
+  background-image: none;
+}
+
+html[data-theme="dark"] .cta-band__container :is(h2, p) {
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .why-item,
+html[data-theme="dark"] .student-leetcode-stats > div + div {
+  border-color: var(--app-border);
+}
+
+html[data-theme="dark"] .page-btn:not(.active) {
+  border-color: var(--app-border);
+  background: var(--app-panel-muted);
+  color: var(--app-text-secondary);
+}
+
+html[data-theme="dark"] .page-dots {
+  color: var(--app-text-muted);
+}
+
+html[data-theme="light"] #left-side-color {
+  background-color: #e8edf4;
+  background-image:
+    radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px),
+    radial-gradient(rgba(255, 255, 255, 0.75) 1px, transparent 1px);
+  box-shadow: inset -4px 0 16px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="light"] #right-side-color,
+html[data-theme="light"] .all-projects-shell,
+html[data-theme="light"] .project-detail-page {
+  background-color: var(--app-bg);
+  background-image: none;
+  color: var(--app-text);
+}
+
+html[data-theme="light"] :is(
+  .coding-profile-card,
+  .coming-soon-card,
+  .public-achievement-card,
+  .project-detail-card,
+  .all-projects-empty,
+  .project-detail-fallback
+) {
+  border-color: var(--app-border);
+  background-color: var(--app-panel);
+  color: var(--app-text);
+}
+
+html[data-theme="light"] :is(
+  .profile-titles .student-name,
+  .coding-profile-card .stat-value-ind-student,
+  .coming-soon-title,
+  .public-achievement-title,
+  .project-detail-title,
+  .project-detail-desc
+) {
+  color: var(--app-text) !important;
+}
+
+html[data-theme="light"] :is(
+  .student-bio,
+  .leetcode-username,
+  .github-username,
+  .coming-soon-desc,
+  .contact-intro,
+  .public-achievement-desc,
+  .project-detail-date
+) {
+  color: var(--app-text-muted);
+}
+
+html[data-theme="light"] :is(
+  .stat-box,
+  .diff-item,
+  .github-stats-main,
+  .activity-item,
+  .contact-item,
+  .project-detail-skeleton
+) {
+  border-color: var(--app-border);
+  background-color: var(--app-panel-muted);
+  color: var(--app-text);
+}
+
+html[data-theme="light"] .stat-label,
+html[data-theme="light"] .contact-label,
+html[data-theme="light"] .contact-text,
+html[data-theme="light"] .diff-label,
+html[data-theme="light"] .profile-titles .student-name,
+html[data-theme="light"] .public-project-title {
+  color: var(--app-text-secondary) !important;
+}
+
+html[data-theme="light"] .leetcode-header h2 {
+  color: #854d0e;
+}
+
+html[data-theme="light"] .github-header h2,
+html[data-theme="light"] .contact-card-header h2,
+html[data-theme="light"] .section-title,
+html[data-theme="light"] .public-project-title {
+  color: var(--app-text);
+}
+
+html[data-theme="light"] .student-title {
+  color: #c62828;
+}
+
+html[data-theme="light"] .medium.diff-label,
+html[data-theme="light"] .medium.diff-count {
+  color: #8a5a00;
+}
+
+html[data-theme="light"] .easy.diff-label,
+html[data-theme="light"] .easy.diff-count {
+  color: #007f73;
+}
+
+html[data-theme="dark"] .student-name,
+html[data-theme="dark"] .student-card h4,
+html[data-theme="dark"] .featured-container h3,
+html[data-theme="dark"] .stat-number,
+html[data-theme="dark"] .stat-label,
+html[data-theme="dark"] .student-card p {
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .hero__button--secondary,
+html[data-theme="dark"] .student-redirect {
+  border-color: var(--app-border);
+  background-color: var(--app-panel-muted);
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .privacy-policy,
+html[data-theme="dark"] .login-right-side,
+html[data-theme="dark"] .project-detail-page {
+  color: var(--app-text);
+}
+
+html :is(
+  .skeleton,
+  .skeleton-box,
+  .dt-skeleton-line,
+  .skeleton-avatar,
+  .skeleton-text,
+  .skeleton-name,
+  .skeleton-role,
+  .skeleton-skill,
+  .skeleton-btn,
+  .skeleton-badge,
+  .skeleton-stat,
+  .skeleton-header,
+  .skeleton-subtitle,
+  .skeleton-bio,
+  .skeleton-section-title,
+  .skeleton-project-card,
+  .dt-loading-icon,
+  .dt-loading-button,
+  .dt-loading-leaderboard-row,
+  .dt-loading-status
+) {
+  background: linear-gradient(
+    100deg,
+    var(--skeleton-base) 20%,
+    var(--skeleton-highlight) 50%,
+    var(--skeleton-base) 80%
+  );
+  background-size: 200% 100%;
+  animation: app-skeleton-shimmer 1.4s linear infinite;
+}
+
+@keyframes app-skeleton-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  #root,
+  .theme-toggle {
+    transition: none;
+  }
+
+  html :is(
+    .skeleton,
+    .skeleton-box,
+    .dt-skeleton-line,
+    .skeleton-avatar,
+    .skeleton-text,
+    .skeleton-name,
+    .skeleton-role,
+    .skeleton-skill,
+    .skeleton-btn,
+    .skeleton-badge,
+    .skeleton-stat,
+    .skeleton-header,
+    .skeleton-subtitle,
+    .skeleton-bio,
+    .skeleton-section-title,
+    .skeleton-project-card,
+    .dt-loading-icon,
+    .dt-loading-button,
+    .dt-loading-leaderboard-row,
+    .dt-loading-status
+  ) {
+    animation: none;
+  }
+}
+
+html[data-theme="dark"] .pm-profile-photo,
+html[data-theme="dark"] .pm-profile-placeholder {
+  border-color: var(--app-border);
+  background-color: var(--app-panel-muted);
+  color: var(--app-text-muted);
+}
+
+html[data-theme="dark"] .pm-input-wrap.is-disabled input,
+html[data-theme="dark"] .pm-input-wrap input,
+html[data-theme="dark"] .pm-textarea {
+  border-color: var(--app-border);
+  background-color: var(--app-panel-muted);
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .pm-input-wrap.is-disabled input::placeholder,
+html[data-theme="dark"] .pm-input-wrap input::placeholder,
+html[data-theme="dark"] .pm-textarea::placeholder {
+  color: var(--app-text-faint);
+}
+
+html[data-theme="dark"] :is(
+  .pm-placeholder-card,
+  .pm-settings-card,
+  .pm-section,
+  .pm-settings-notification,
+  .pm-settings-heading
+) {
+  border-color: var(--app-border);
+  background-color: var(--app-panel);
+  color: var(--app-text-secondary);
+}
+
+html[data-theme="dark"] .pm-placeholder-icon-wrap.icon-blue {
+  background: #172d4a;
+  color: #93c5fd;
+}
+
+html[data-theme="dark"] .pm-placeholder-icon-wrap.icon-amber,
+html[data-theme="dark"] .pm-coming-soon-badge {
+  border-color: #70521c;
+  background: #3b2b13;
+  color: #fcd34d;
+}
+
+html[data-theme="dark"] .pm-placeholder-icon-wrap.icon-slate {
+  background: var(--app-panel-muted);
+  color: var(--app-text-secondary);
+}
+
+html[data-theme="dark"] .pm-settings-switch-track {
+  background: #475569;
+}
+
+html[data-theme="dark"] .error-toast {
+  border-color: #71323e;
+  background: #3b1b24;
+  color: #fecaca;
+}
+
+html[data-theme="dark"] .error-toast.success-toast {
+  border-color: #23614d;
+  background: #12382f;
+  color: #a7f3d0;
+}
+
+html[data-theme="dark"] .dt-icon-wrapper.github-icon {
+  background: #3b1b24;
+  color: #fca5a5;
+}
+
+html[data-theme="dark"] .dt-icon-wrapper.codechef-icon {
+  background: #20351f;
+  color: #bef264;
+}
+
+html[data-theme="dark"] .dt-icon-wrapper.linkedin-icon {
+  background: #172d4a;
+  color: #93c5fd;
+}
+
+html[data-theme="dark"] .dt-icon-wrapper.leetcode-icon {
+  background: #3b2b13;
+  color: #fcd34d;
+}
+
+html[data-theme="dark"] .dt-badge.badge-github {
+  border-color: #71323e;
+  background: #3b1b24;
+  color: #fecaca;
+}
+
+html[data-theme="dark"] .dt-badge.badge-linkedin {
+  border-color: #2b4d74;
+  background: #172d4a;
+  color: #bfdbfe;
+}
+
+html[data-theme="dark"] .dt-badge.badge-leetcode {
+  border-color: #70521c;
+  background: #3b2b13;
+  color: #fde68a;
+}
+
+html[data-theme="dark"] .dt-monthly-section,
+html[data-theme="dark"] .ma-student-section {
+  border-color: var(--app-border);
+  background: var(--app-panel);
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .ma-student-section .ma-nav-btn,
+html[data-theme="dark"] .ma-student-section .ma-chart-line,
+html[data-theme="dark"] .ma-student-section .ma-empty,
+html[data-theme="dark"] .ma-student-section .ma-hint {
+  border-color: var(--app-border);
+  background: var(--app-panel-muted);
+  color: var(--app-text-secondary);
+}
+
+html[data-theme="dark"] .ma-student-section .ma-month-title {
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .ma-student-section .ma-current-tag,
+html[data-theme="dark"] .ma-student-section .ma-point-label {
+  color: #86efac;
+  fill: #86efac;
+}
+
+html[data-theme="dark"] .ma-student-section .ma-grid {
+  stroke: #394755;
+}
+
+html[data-theme="dark"] .ma-student-section .ma-tick,
+html[data-theme="dark"] .ma-student-section .ma-legend {
+  fill: var(--app-text-muted);
+  color: var(--app-text-muted);
+}
+
+html[data-theme="dark"] .ma-student-section .ma-pill {
+  border-color: var(--app-border);
+  background: var(--app-panel-muted);
+  color: var(--app-text-secondary);
+}
+
+html[data-theme="dark"] .easy-number,
+html[data-theme="dark"] .easy-text {
+  color: #4ade80;
+}
+
+html[data-theme="dark"] .medium-number,
+html[data-theme="dark"] .medium-text {
+  color: #fbbf24;
+}
+
+html[data-theme="dark"] .hard-number,
+html[data-theme="dark"] .hard-text {
+  color: #f87171;
+}
+
+html[data-theme="dark"] .points-number,
+html[data-theme="dark"] .dt-leaderboard-number.points-number {
+  color: #fca5a5;
+}
+
+html[data-theme="dark"] .projects-container .empty-card,
+html[data-theme="dark"] .projects-container .modal-content,
+html[data-theme="dark"] .projects-container .btn-cancel,
+html[data-theme="dark"] .achievements-container .pm-select {
+  border-color: var(--app-border);
+  background: var(--app-panel-muted);
+  color: var(--app-text-secondary);
+}
+
+html[data-theme="dark"] .projects-container :is(
+  .modal-form input,
+  .modal-form textarea,
+  .team-input-row input
+),
+html[data-theme="dark"] .achievements-container .pm-select {
+  border-color: var(--app-border);
+  background: var(--app-panel-muted);
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .projects-container :is(
+  .project-meta,
+  .project-team-tags,
+  .achievement-meta,
+  .achievement-date
+) {
+  border-color: var(--app-border);
+}
+
+html[data-theme="dark"] .projects-container .project-category-label,
+html[data-theme="dark"] .projects-container .project-external-link,
+html[data-theme="dark"] .projects-container .project-github-link,
+html[data-theme="dark"] .projects-container .desc-toggle-btn,
+html[data-theme="dark"] .achievements-container .achievement-external-link {
+  color: #93c5fd;
+}
+
+html[data-theme="dark"] :is(
+  .achievement-error-banner,
+  .project-error-banner,
+  .modal-error-message
+) {
+  border-color: #71323e;
+  background: #3b1b24;
+  color: #fecaca;
+}
+
+html[data-theme="dark"] :is(
+  .achievement-success-banner,
+  .modal-success-message,
+  .req-exc-pill.is-accepted,
+  .practise-success
+) {
+  border-color: #23614d;
+  background: #12382f;
+  color: #a7f3d0;
+}
+
+html[data-theme="dark"] .req-exc-card {
+  border-color: var(--app-border);
+  background: var(--app-panel);
+  color: var(--app-text-secondary);
+}
+
+html[data-theme="dark"] .req-exc-header h3,
+html[data-theme="dark"] .req-exc-pending-reason,
+html[data-theme="dark"] .req-exc-day-chip {
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .req-exc-description,
+html[data-theme="dark"] .req-exc-days-note,
+html[data-theme="dark"] .req-exc-days-suffix,
+html[data-theme="dark"] .req-exc-hint,
+html[data-theme="dark"] .req-exc-count,
+html[data-theme="dark"] .req-exc-pending-date {
+  color: var(--app-text-muted);
+}
+
+html[data-theme="dark"] :is(
+  .req-exc-day-chip,
+  .req-exc-pending-list,
+  .req-exc-pending-item,
+  .req-exc-withdraw,
+  .req-exc-progress
+) {
+  border-color: var(--app-border);
+  background: var(--app-panel-muted);
+}
+
+html[data-theme="dark"] .req-exc-pending-title,
+html[data-theme="dark"] .req-exc-pending-days {
+  color: #fcd34d;
+}
+
+html[data-theme="dark"] .req-exc-submit {
+  background: #26364d;
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .practise-page :is(
+  .practise-assessed-summary,
+  .practise-overall-progress,
+  .practise-belt-card,
+  .practise-open-belt,
+  .practise-topic-card,
+  .practise-topic-body,
+  .practise-problem,
+  .assessed-belt-levels
+) {
+  border-color: var(--app-border);
+  background: var(--app-panel);
+  color: var(--app-text-secondary);
+}
+
+html[data-theme="dark"] .practise-page :is(
+  .practise-topic-summary,
+  .practise-resource-link,
+  .practise-problem-action,
+  .practise-topic-number,
+  .practise-topic-chevron,
+  .practise-belt-topic-total,
+  .practise-assessed-level
+) {
+  border-color: var(--app-border);
+  background: var(--app-panel-muted);
+  color: var(--app-text-secondary);
+}
+
+html[data-theme="dark"] .practise-page :is(
+  .practise-header h1,
+  .practise-section-heading h2,
+  .practise-open-belt-header h2,
+  .practise-belt-card-top,
+  .practise-progress-count,
+  .practise-topic-name strong,
+  .practise-problem-heading
+) {
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .practise-page :is(
+  .practise-header-description,
+  .practise-muted,
+  .practise-belt-subtitle,
+  .practise-belt-count,
+  .practise-topic-name small,
+  .practise-topic-status,
+  .practise-problem-text > span,
+  .practise-help-text,
+  .practise-demo-note,
+  .assessed-belt-level-list
+) {
+  color: var(--app-text-muted);
+}
+
+html[data-theme="dark"] .practise-page .practise-progress-track,
+html[data-theme="dark"] .practise-page .practise-belt-progress-track {
+  background: #394755;
+}
+
+html[data-theme="dark"] .practise-page .practise-belt-card-top strong,
+html[data-theme="dark"] .practise-page .practise-assessed-summary strong {
+  color: var(--app-text) !important;
+}
+
+html[data-theme="dark"] .practise-page .practise-belt-card:disabled {
+  opacity: 1;
+}
+
+html[data-theme="dark"] .practise-page .practise-belt-icon,
+html[data-theme="dark"] .practise-page .practise-topic-chevron {
+  color: #ff9a9e;
+}
+
+html[data-theme="dark"] .practise-page .practise-topic-status.is-complete {
+  color: #6ee7b7;
+}
+
+html[data-theme="dark"] .practise-page :is(
+  .practise-locked-message,
+  .practise-belt-locked-message
+) {
+  border-color: #70521c;
+  background: #3b2b13;
+  color: #fde68a;
+}
+
+html[data-theme="dark"] .practise-page .practise-submission-action {
+  border-color: #2b4d74;
+  background: #172d4a;
+  color: #bfdbfe;
+}
+
+html[data-theme="dark"] .leaderboard-page .podium-card {
+  border-color: var(--app-border);
+  background: var(--app-panel);
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .leaderboard-page .first-place {
+  border-color: #70521c;
+  background: linear-gradient(145deg, #292416, #342c1c);
+}
+
+html[data-theme="dark"] .leaderboard-page .second-place {
+  border-color: #42526a;
+  background: linear-gradient(145deg, #182438, #202f44);
+}
+
+html[data-theme="dark"] .leaderboard-page .third-place {
+  border-color: #70452a;
+  background: linear-gradient(145deg, #302318, #3b2b20);
+}
+
+html[data-theme="dark"] .leaderboard-page .podium-card h2 {
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .leaderboard-page .podium-username,
+html[data-theme="dark"] .leaderboard-page .problem-stats span,
+html[data-theme="dark"] .leaderboard-page .testing-tag {
+  color: var(--app-text-muted);
+}
+
+html[data-theme="dark"] .leaderboard-page .problem-stats > div,
+html[data-theme="dark"] .leaderboard-page .podium-points-badge {
+  border-color: var(--app-border);
+  background: var(--app-panel-muted);
+  color: var(--app-text-secondary);
+}
+
+html[data-theme="dark"] .leaderboard-page .point-badge.easy {
+  border-color: #23614d;
+  background: #12382f;
+  color: #a7f3d0;
+}
+
+html[data-theme="dark"] .leaderboard-page .point-badge.medium {
+  border-color: #70521c;
+  background: #3b2b13;
+  color: #fde68a;
+}
+
+html[data-theme="dark"] .leaderboard-page .point-badge.hard {
+  border-color: #71323e;
+  background: #3b1b24;
+  color: #fecaca;
+}
+
+html[data-theme="dark"] .leaderboard-page .second-place .podium-rank {
+  background: #46566a;
+}
+
+html[data-theme="dark"] .leaderboard-page .third-place .podium-rank {
+  background: #7c441e;
+}
+
+html[data-theme="dark"] .leaderboard-page .first-place .podium-rank {
+  background: #8f6200;
+}
+
+html[data-theme="dark"] .leaderboard-page .pending-badge {
+  border-color: #70521c;
+  background: #3b2b13;
+  color: #fde68a;
+}
+
+html[data-theme="dark"] .leaderboard-page .table-row:hover {
+  border-color: #42526a;
+  background: #253241;
+}
+
+html[data-theme="dark"] .pending-review-page {
+  background: var(--app-bg);
+}
+
+html[data-theme="dark"] .pending-review-page :is(
+  .prp-header,
+  .prp-status-card,
+  .prp-message,
+  .prp-submissions,
+  .prp-help,
+  .submission-card,
+  .submission-status
+) {
+  border-color: var(--app-border);
+  background: var(--app-panel);
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .pending-review-page :is(
+  .prp-title,
+  .status-subtitle,
+  .info-value,
+  .prp-message h2,
+  .prp-submissions h2,
+  .submission-title,
+  .prp-help h3
+) {
+  color: var(--app-text);
+}
+
+html[data-theme="dark"] .pending-review-page :is(
+  .info-label,
+  .prp-message p,
+  .submission-meta,
+  .status-text,
+  .submitted-time,
+  .prp-help p,
+  .prp-help li
+) {
+  color: var(--app-text-muted);
+}
+
+html[data-theme="dark"] .pending-review-page .submission-card {
+  background: var(--app-panel-muted);
+}
+
+html[data-theme="dark"] .pending-review-page .status-header {
+  border-color: var(--app-border);
+}

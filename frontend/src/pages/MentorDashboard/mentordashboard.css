@@ -332,28 +332,11 @@ html, body {
     width: 100%;
   }
 
-  /* The mobile sidebar is a grid where every .pm-nav lands in
-     grid-area: nav (EditProfile.css). The mentor sidebar has TWO navs
-     (main + Quick Access), which would stack on top of each other —
-     give Quick Access its own row. */
-  .mentor-dashboard > .pm-sidebar {
-    grid-template-areas:
-      "brand logout"
-      "nav nav"
-      "quick quick";
-  }
-
-  .mentor-dashboard > .pm-sidebar .pm-nav-quick {
-    grid-area: quick;
-    align-items: center;
-    gap: 10px;
-    padding-top: 0;
-    border-top: none;
-  }
-
-  .mentor-dashboard > .pm-sidebar .pm-nav-quick .pm-nav-section-title {
-    padding: 0;
-    flex-shrink: 0;
+  .mentor-dashboard > .pm-sidebar.is-mobile-open .pm-nav-quick {
+    align-items: stretch;
+    gap: 0;
+    padding-top: 6px;
+    border-top: 1px solid var(--pm-border);
   }
 }
 

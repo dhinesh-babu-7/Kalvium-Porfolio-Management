@@ -309,16 +309,22 @@ export default function PracticeTopicReviews() {
         <>
           <section className="topic-reviews-section">
             <h2><Clock size={17} /> Pending ({pending.length})</h2>
-            {pending.length ? pending.map((request) => (
-              <ReviewCard
-                key={request.id}
-                request={request}
-                note={notes[request.id] || ""}
-                onNoteChange={(value) => setNotes((current) => ({ ...current, [request.id]: value }))}
-                onDecision={(decision) => decide(request, decision)}
-                acting={actingId === request.id}
-              />
-            )) : <p className="topic-reviews-section-empty">No pending submissions.</p>}
+            {pending.length ? (
+              <div className="topic-reviews-grid">
+                {pending.map((request) => (
+                  <ReviewCard
+                    key={request.id}
+                    request={request}
+                    note={notes[request.id] || ""}
+                    onNoteChange={(value) => setNotes((current) => ({ ...current, [request.id]: value }))}
+                    onDecision={(decision) => decide(request, decision)}
+                    acting={actingId === request.id}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="topic-reviews-section-empty">No pending submissions.</p>
+            )}
           </section>
 
         </>

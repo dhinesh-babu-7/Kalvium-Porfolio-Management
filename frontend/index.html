@@ -5,6 +5,38 @@
     <link rel="icon" type="image/svg+xml" href="./src/assets/kalvium-logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>kalvium-porfolio-management</title>
+    <script>
+      try {
+        const theme = localStorage.getItem("kalvium-theme") === "dark" ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      } catch (error) {
+        console.error("Unable to load the saved color theme.", error);
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
+    <style>
+      :root {
+        color-scheme: light;
+        background: #f8fafc;
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        background: #111820;
+      }
+
+      body {
+        min-height: 100vh;
+        background: #f8fafc;
+        color: #0f172a;
+      }
+
+      :root[data-theme="dark"] body {
+        background: #111820;
+        color: #e8edf3;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

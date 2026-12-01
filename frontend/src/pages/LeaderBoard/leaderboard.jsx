@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ExternalLink } from "lucide-react";
 import { getLeaderboardData } from "../../api/routes/Public/leaderboard";
 import "./leaderboard.css";
 
@@ -10,6 +11,49 @@ const POINTS = {
 };
 
 const STUDENTS_PER_PAGE = 10;
+
+function LeaderboardSkeleton() {
+  return (
+    <div className="leaderboard-loading" role="status" aria-label="Loading leaderboard">
+      <span className="sr-only">Loading leaderboard</span>
+      <div className="leaderboard-skeleton-podium" aria-hidden="true">
+        {[0, 1, 2].map((rank) => (
+          <div
+            className={`leaderboard-skeleton-card ${rank === 1 ? "is-featured" : ""}`}
+            key={rank}
+          >
+            <div className="skeleton leaderboard-skeleton-avatar" />
+            <div className="skeleton leaderboard-skeleton-name" />
+            <div className="skeleton leaderboard-skeleton-handle" />
+            <div className="skeleton leaderboard-skeleton-score" />
+            <div className="leaderboard-skeleton-metrics">
+              <span className="skeleton" />
+              <span className="skeleton" />
+              <span className="skeleton" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="leaderboard-skeleton-list" aria-hidden="true">
+        {Array.from({ length: 5 }, (_, index) => (
+          <div className="leaderboard-skeleton-row" key={index}>
+            <div className="leaderboard-skeleton-card-heading">
+              <span className="skeleton leaderboard-skeleton-rank" />
+              <span className="skeleton leaderboard-skeleton-avatar small" />
+              <span className="skeleton leaderboard-skeleton-name" />
+            </div>
+            <div className="leaderboard-skeleton-metrics">
+              {Array.from({ length: 5 }, (_, metricIndex) => (
+                <span className="skeleton" key={metricIndex} />
+              ))}
+            </div>
+            <span className="skeleton leaderboard-skeleton-profile-link" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 // ============================================================
 // HELPER: CLEAN LEETCODE USERNAME
@@ -24,6 +68,24 @@ function cleanUsername(username) {
   }
 
   return username;
+}
+
+function LeetCodeProfileLink({ username, className = "" }) {
+  const clean = cleanUsername(username).trim();
+  if (!clean) return null;
+
+  return (
+    <a
+      className={`leaderboard-profile-link ${className}`.trim()}
+      href={`https://leetcode.com/u/${encodeURIComponent(clean)}/`}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={(event) => event.stopPropagation()}
+    >
+      Open LeetCode profile
+      <ExternalLink size={14} aria-hidden="true" />
+    </a>
+  );
 }
 
 // ============================================================
@@ -320,9 +382,7 @@ function Leaderboard() {
       ============================================================ */}
 
       {isLoading ? (
-        <div className="leaderboard-loading">
-          Loading leaderboard...
-        </div>
+        <LeaderboardSkeleton />
       ) : rankings.length === 0 ? (
         <div className="leaderboard-empty">
           No students with a LeetCode profile yet.
@@ -357,6 +417,11 @@ function Leaderboard() {
                   <p className="podium-username">
                     @{cleanUsername(topThree[1].username)}
                   </p>
+
+                  <LeetCodeProfileLink
+                    username={topThree[1].username}
+                    className="podium-profile-link"
+                  />
 
                   <div className="podium-points-badge">
                     <strong>
@@ -427,6 +492,11 @@ function Leaderboard() {
                     @{cleanUsername(topThree[0].username)}
                   </p>
 
+                  <LeetCodeProfileLink
+                    username={topThree[0].username}
+                    className="podium-profile-link"
+                  />
+
                   <div className="podium-points-badge highlight">
                     <strong>
                       {topThree[0].score}
@@ -496,6 +566,11 @@ function Leaderboard() {
                     @{cleanUsername(topThree[2].username)}
                   </p>
 
+                  <LeetCodeProfileLink
+                    username={topThree[2].username}
+                    className="podium-profile-link"
+                  />
+
                   <div className="podium-points-badge">
                     <strong>
                       {topThree[2].score}
@@ -545,31 +620,17 @@ function Leaderboard() {
           )}
 
           {/* ========================================================
-              TABLE
+              REMAINING STUDENTS
           ======================================================== */}
 
           {remainingStudents.length > 0 && (
-            <div className="leaderboard-table">
-              {/* TABLE HEADER */}
-
-              <div className="table-header">
-                <span>RANK</span>
-                <span>STUDENT</span>
-                <span>EASY</span>
-                <span>MEDIUM</span>
-                <span>HARD</span>
-                <span>TOTAL</span>
-                <span>POINTS</span>
-              </div>
-
-              {/* TABLE ROWS */}
-
+            <div className="leaderboard-table leaderboard-card-grid">
               {remainingStudents.map((student, index) => {
                 const rank = startIndex + index + 4;
 
                 return (
                   <div
-                    className="table-row"
+                    className="leaderboard-grid-card"
                     key={
                       student.user_id ||
                       student.username ||
@@ -578,60 +639,68 @@ function Leaderboard() {
                     onClick={() =>
                       handleStudentClick(student)
                     }
+                    onKeyDown={(event) => {
+                      if (event.target.closest("a")) return;
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        handleStudentClick(student);
+                      }
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`View ${student.name}'s portfolio`}
                   >
-                    <div className="table-rank">
-                      #{rank}
-                    </div>
-
-                    <div className="table-student">
-                      <img
-                        src={getAvatar(student)}
-                        alt={student.name}
-                      />
-
-                      <div>
-                        <strong>
-                          {student.name}
-                        </strong>
-
-                        <span>
-                          @{cleanUsername(
-                            student.username
-                          )}
-                        </span>
+                    <div className="leaderboard-grid-card-heading">
+                      <div className="leaderboard-grid-rank">
+                        #{rank}
                       </div>
+                      <div className="table-student">
+                        <img
+                          src={getAvatar(student)}
+                          alt=""
+                        />
 
-                      {student.pendingReviewCount > 0 && (
-                        <span
-                          className="table-pending-pill"
-                          title="Solves under mentor evaluation"
-                        >
-                          ⏳{" "}
-                          {student.pendingReviewCount}{" "}
-                          review
-                        </span>
-                      )}
+                        <div className="leaderboard-grid-student-copy">
+                          <strong>{student.name}</strong>
+                          <span>
+                            @{cleanUsername(student.username)}
+                          </span>
+                        </div>
+
+                        {student.pendingReviewCount > 0 && (
+                          <span
+                            className="table-pending-pill"
+                            title="Solves under mentor evaluation"
+                          >
+                            ⏳ {student.pendingReviewCount} review
+                          </span>
+                        )}
+                      </div>
                     </div>
 
-                    <div className="easy-number">
-                      {student.easySolved}
+                    <div className="leaderboard-grid-metrics">
+                      <div className="leaderboard-grid-metric">
+                        <span>Easy</span>
+                        <strong className="easy-number">{student.easySolved}</strong>
+                      </div>
+                      <div className="leaderboard-grid-metric">
+                        <span>Medium</span>
+                        <strong className="medium-number">{student.mediumSolved}</strong>
+                      </div>
+                      <div className="leaderboard-grid-metric">
+                        <span>Hard</span>
+                        <strong className="hard-number">{student.hardSolved}</strong>
+                      </div>
+                      <div className="leaderboard-grid-metric">
+                        <span>Total</span>
+                        <strong className="total-number">{student.total}</strong>
+                      </div>
+                      <div className="leaderboard-grid-metric">
+                        <span>Points</span>
+                        <strong className="points-number">{student.score}</strong>
+                      </div>
                     </div>
-
-                    <div className="medium-number">
-                      {student.mediumSolved}
-                    </div>
-
-                    <div className="hard-number">
-                      {student.hardSolved}
-                    </div>
-
-                    <div className="total-number">
-                      {student.total}
-                    </div>
-
-                    <div className="points-number">
-                      {student.score}
-                    </div>
+                    <LeetCodeProfileLink username={student.username} />
                   </div>
                 );
               })}

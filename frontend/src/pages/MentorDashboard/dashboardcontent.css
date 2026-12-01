@@ -363,71 +363,170 @@
 }
 
 /* ===========================
-   STUDENT ROSTER TABLE
+   STUDENT ROSTER GRID
 =========================== */
 
-.table-container {
-  width: 100%;
-  overflow-x: auto;
-  background: #ffffff;
+.students-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.student-roster-card {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 230px;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
   border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.035);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
-.students-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  font-size: 14px;
+.student-roster-card:hover {
+  transform: translateY(-2px);
+  border-color: #cbd5e1;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
 }
 
-.students-table th {
-  background: #f8fafc;
-  color: #64748b;
-  font-weight: 600;
-  padding: 14px 20px;
-  border-bottom: 1px solid #e2e8f0;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.student-roster-card-header,
+.student-roster-identity,
+.student-roster-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
 }
 
-.students-table td {
-  padding: 14px 20px;
-  border-bottom: 1px solid #f1f5f9;
-  color: #334155;
-  vertical-align: middle;
+.student-roster-identity {
+  justify-content: flex-start;
 }
 
-.students-table tbody tr {
-  transition: background 0.15s ease;
+.student-roster-avatar {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
-.students-table tbody tr:hover {
-  background: #f8fafc;
+.student-roster-avatar-fallback {
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 16px;
+  font-weight: 700;
 }
 
-.students-table tbody tr:last-child td {
-  border-bottom: none;
+.student-roster-name-block {
+  min-width: 0;
 }
 
-.table-student-name {
-  background: none;
-  border: none;
-  padding: 0;
+.student-roster-name-block h3 {
+  overflow: hidden;
   margin: 0;
-  font-size: 14px;
-  font-weight: 600;
   color: #0f172a;
-  cursor: pointer;
-  text-align: left;
-  transition: color 0.15s ease;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.table-student-name:hover {
-  color: #ff3b3b;
-  text-decoration: underline;
+.student-roster-name-block p {
+  overflow: hidden;
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.student-active-status {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.student-active-status.is-active {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.student-active-status.is-inactive {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.student-active-status.is-unlinked {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.student-active-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.student-roster-email {
+  overflow: hidden;
+  margin: -6px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.student-leetcode-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.student-leetcode-stats > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+}
+
+.student-leetcode-stats > div + div {
+  border-left: 1px solid #e2e8f0;
+}
+
+.student-leetcode-stats span {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.student-leetcode-stats strong {
+  color: #0f172a;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.student-roster-card-footer {
+  margin-top: auto;
 }
 
 .squad-badge {
@@ -440,12 +539,10 @@
   font-weight: 600;
 }
 
-.table-email {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #64748b;
-  font-size: 13px;
+.student-roster-unassigned {
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .table-action-btn {
@@ -466,14 +563,6 @@
   color: #ffffff;
 }
 
-.text-right {
-  text-align: right;
-}
-
-.text-muted {
-  color: #94a3b8;
-}
-
 .empty-students-state {
   text-align: center;
   padding: 40px 20px;
@@ -482,6 +571,22 @@
   border-radius: 12px;
   color: #64748b;
   font-size: 14px;
+}
+
+.student-roster-skeleton {
+  min-height: 196px;
+}
+
+.student-roster-skeleton .skeleton-avatar {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+}
+
+.student-roster-skeleton .skeleton-row {
+  width: 100%;
+  height: 14px;
+  border-radius: 6px;
 }
 
 /* ===========================

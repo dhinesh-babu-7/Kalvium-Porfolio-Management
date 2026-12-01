@@ -103,6 +103,17 @@ nav ul .nav-btn a.active {
     color: #ff3b3b;
 }
 
+.theme-toggle-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    list-style: none;
+}
+
+.public-theme-toggle {
+    margin-left: 2px;
+}
+
 .btn-log {
     list-style: none;
 }

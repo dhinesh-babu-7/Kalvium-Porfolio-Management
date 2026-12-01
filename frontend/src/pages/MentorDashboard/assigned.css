@@ -333,6 +333,14 @@ body {
   cursor: pointer;
 }
 
+.content-toolbar .search-box input,
+.content-toolbar .search-box input:focus {
+  min-width: 0;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
+
 .search-box input::placeholder {
   color: var(--text-subtle);
 }
@@ -596,6 +604,68 @@ body {
   font-size: 0.75rem;
   color: var(--text-subtle);
   font-style: italic;
+}
+
+.assigned-students-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 1.25rem 1.25rem;
+}
+
+.assigned-student-card {
+  align-items: stretch;
+}
+
+.assigned-student-card .student-roster-card-header {
+  align-items: flex-start;
+}
+
+.assigned-student-card .status-badge {
+  flex: 0 0 auto;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.6875rem;
+}
+
+.assigned-student-card-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.assigned-student-card .assigned-platforms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.assigned-student-card .platform-chip {
+  min-width: 0;
+  justify-content: flex-start;
+  white-space: nowrap;
+}
+
+.assigned-student-card .assigned-card-actions {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+}
+
+.assigned-student-card .assigned-card-actions button {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.assigned-grid-empty {
+  grid-column: 1 / -1;
 }
 
 .empty-table-state {
@@ -1072,12 +1142,21 @@ body {
   .dashboard-layout {
     padding: 28px 24px 40px;
   }
+
+  .assigned-students-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 768px) {
   /* Layout Padding */
   .dashboard-layout {
     padding: 20px 16px 32px;
+  }
+
+  .assigned-students-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0 1rem 1rem;
   }
 
   /* Grid Layouts */
@@ -1264,6 +1343,10 @@ body {
 
 /* Extra Small Phones (< 480px) */
 @media (max-width: 480px) {
+  .assigned-students-grid {
+    grid-template-columns: 1fr;
+  }
+
   .actions-cell {
     flex-direction: column;
     align-items: stretch;

@@ -23,6 +23,7 @@ import {
   FileCode2,
   BadgeCheck,
 } from "lucide-react";
+import StyledSelect from "./StyledSelect";
 
 // API Services Imported from main.js
 import {
@@ -814,43 +815,48 @@ export default function Assigned({ onOpenExceptions }) {
         {/* Toolbar Header */}
         <div className="content-toolbar">
           <div className="toolbar-left">
-            <div className="search-box">
+            <div className="search-box site-search">
               <Search size={18} className="text-muted" />
               <input
                 type="text"
                 placeholder="Search by name, email, or squad..."
+                className="site-search-field"
+                aria-label="Search assigned students"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
 
-            <div className="filter-box">
+            <div className="filter-box site-filter">
               <Filter size={18} className="text-muted" />
-              <select
+              <StyledSelect
+                label="Filter by activity status"
                 value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-              >
-                <option value="all">All Statuses</option>
-                <option value="active">Active (Last 7 Days)</option>
-                <option value="1day_inactive">1-Day Inactive (&gt; 24h)</option>
-                <option value="inactive">Inactive (&gt; 7 Days)</option>
-                <option value="request_accepted">Request accepted</option>
-              </select>
+                onChange={setFilterStatus}
+                options={[
+                  { value: "all", label: "All Statuses" },
+                  { value: "active", label: "Active (Last 7 Days)" },
+                  { value: "1day_inactive", label: "1-Day Inactive (> 24h)" },
+                  { value: "inactive", label: "Inactive (> 7 Days)" },
+                  { value: "request_accepted", label: "Request accepted" },
+                ]}
+              />
             </div>
 
-            <div className="filter-box">
+            <div className="filter-box site-filter">
               <Users size={18} className="text-muted" />
-              <select
+              <StyledSelect
+                label="Filter by mentor squad"
                 value={selectedSquadFilter}
-                onChange={(e) => setSelectedSquadFilter(e.target.value)}
-              >
-                <option value="all">All Mentor Squads</option>
-                {safeMentorSquads.map((squadId) => (
-                  <option key={squadId} value={squadId}>
-                    Squad {squadId}
-                  </option>
-                ))}
-              </select>
+                onChange={setSelectedSquadFilter}
+                options={[
+                  { value: "all", label: "All Mentor Squads" },
+                  ...safeMentorSquads.map((squadId) => ({
+                    value: String(squadId),
+                    label: `Squad ${squadId}`,
+                  })),
+                ]}
+              />
             </div>
           </div>
 
@@ -888,182 +894,170 @@ export default function Assigned({ onOpenExceptions }) {
           </div>
         </div>
 
-        {/* Assigned Table */}
-        <div className="table-wrapper">
-          <table className="responsive-table">
-            <thead>
-              <tr>
-                <th>Student</th>
-                <th>Squad</th>
-                <th>LeetCode Activity</th>
-                <th>Platforms</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {paginatedStudents.length === 0 ? (
-                <tr>
-                  <td colSpan="5" className="empty-table-state">
-                    <div className="empty-message">
-                      <AlertCircle size={32} />
-                      <p>No assigned students match your criteria.</p>
-                    </div>
-                  </td>
-                </tr>
-              ) : (
-                paginatedStudents.map((student) => {
-                  const studentId = student.student_user_id || student.user_id || student.id;
-                  const active = isStudentActive(student);
-                  const is1DayInactive = is1DayInactiveStudent(student);
-                  const excused = hasActiveException(student, activeExceptionIds);
+        <div className="students-grid assigned-students-grid">
+          {paginatedStudents.length === 0 ? (
+            <div className="empty-table-state assigned-grid-empty">
+              <div className="empty-message">
+                <AlertCircle size={32} />
+                <p>No assigned students match your criteria.</p>
+              </div>
+            </div>
+          ) : (
+            paginatedStudents.map((student) => {
+              const studentId = student.student_user_id || student.user_id || student.id;
+              const active = isStudentActive(student);
+              const is1DayInactive = is1DayInactiveStudent(student);
+              const excused = hasActiveException(student, activeExceptionIds);
+              const hasLeetCode = Boolean(student.leetcode || student.leetcode_url);
+              const easySolved = student.easy_solved ?? student.easySolved;
+              const mediumSolved = student.medium_solved ?? student.mediumSolved;
+              const hardSolved = student.hard_solved ?? student.hardSolved;
+              const hasLeetCodeStats = [easySolved, mediumSolved, hardSolved]
+                .some((value) => value !== undefined && value !== null);
+              const solvedCount = (value) =>
+                hasLeetCode && hasLeetCodeStats ? Number(value) || 0 : "—";
 
-                  return (
-                    <tr key={studentId}>
-                      <td data-label="Student">
-                        <div className="student-profile-cell">
-                          {student.avatar_url ? (
-                            <img
-                              src={student.avatar_url}
-                              alt={student.name}
-                              className="student-avatar-img"
-                            />
-                          ) : (
-                            <div className="student-avatar generic-avatar">
-                              {student.name?.charAt(0) || "S"}
-                            </div>
-                          )}
-                          <div className="student-info">
-                            <span className="student-name">{student.name}</span>
-                            <span className="email-text">{student.email}</span>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td data-label="Squad">
-                        <span className="squad-badge">
-                          Squad {student.squad_id || "N/A"}
+              return (
+                <article className="student-roster-card assigned-student-card" key={studentId}>
+                  <div className="student-roster-card-header">
+                    <div className="student-roster-identity">
+                      {student.avatar_url ? (
+                        <img
+                          src={student.avatar_url}
+                          alt=""
+                          className="student-roster-avatar"
+                        />
+                      ) : (
+                        <span className="student-roster-avatar student-roster-avatar-fallback">
+                          {(student.name || "Student").trim().charAt(0).toUpperCase()}
                         </span>
-                      </td>
+                      )}
+                      <div className="student-roster-name-block">
+                        <h3>{student.name || "Student"}</h3>
+                        <p>{student.email}</p>
+                      </div>
+                    </div>
+                    {excused ? (
+                      <span className="status-badge accepted">
+                        <BadgeCheck size={14} /> Request accepted
+                      </span>
+                    ) : is1DayInactive ? (
+                      <span className="status-badge warning">
+                        <Clock size={14} /> 1-Day Inactive
+                      </span>
+                    ) : active ? (
+                      <span className="status-badge active">
+                        <CheckCircle2 size={14} /> Active
+                      </span>
+                    ) : (
+                      <span className="status-badge inactive">
+                        <UserX size={14} /> Inactive
+                      </span>
+                    )}
+                  </div>
 
-                      <td data-label="LeetCode Activity">
-                        {excused ? (
-                          <span className="status-badge accepted">
-                            <BadgeCheck size={14} /> Request accepted
-                          </span>
-                        ) : is1DayInactive ? (
-                          <span className="status-badge warning">
-                            <Clock size={14} /> 1-Day Inactive
-                          </span>
-                        ) : active ? (
-                          <span className="status-badge active">
-                            <CheckCircle2 size={14} /> Active
-                          </span>
-                        ) : (
-                          <span className="status-badge inactive">
-                            <UserX size={14} /> Inactive
-                          </span>
+                  <div className="student-leetcode-stats" aria-label="LeetCode problems solved">
+                    <div><span>Easy</span><strong>{solvedCount(easySolved)}</strong></div>
+                    <div><span>Medium</span><strong>{solvedCount(mediumSolved)}</strong></div>
+                    <div><span>Hard</span><strong>{solvedCount(hardSolved)}</strong></div>
+                  </div>
+
+                  <div className="assigned-student-card-meta">
+                    <span className="squad-badge">Squad {student.squad_id || "N/A"}</span>
+                    <div className="platform-chips-container assigned-platforms">
+                      {(student.leetcode || student.leetcode_url) && (
+                        <a
+                          href={
+                            (student.leetcode || student.leetcode_url).startsWith("http")
+                              ? student.leetcode || student.leetcode_url
+                              : `https://leetcode.com/u/${student.leetcode}`
+                          }
+                          target="_blank"
+                          rel="noreferrer"
+                          className="platform-chip"
+                        >
+                          <Code2 size={12} /> LeetCode
+                        </a>
+                      )}
+                      {(student.github || student.github_url) && (
+                        <a
+                          href={
+                            (student.github || student.github_url).startsWith("http")
+                              ? student.github || student.github_url
+                              : `https://github.com/${student.github}`
+                          }
+                          target="_blank"
+                          rel="noreferrer"
+                          className="platform-chip"
+                        >
+                          <GithubIcon size={12} /> GitHub
+                        </a>
+                      )}
+                      {(student.codechef || student.codechef_url) && (
+                        <a
+                          href={
+                            (student.codechef || student.codechef_url).startsWith("http")
+                              ? student.codechef || student.codechef_url
+                              : `https://www.codechef.com/users/${student.codechef}`
+                          }
+                          target="_blank"
+                          rel="noreferrer"
+                          className="platform-chip"
+                        >
+                          <Code2 size={12} /> CodeChef
+                        </a>
+                      )}
+                      {(student.linkedin || student.linkedin_url) && (
+                        <a
+                          href={
+                            (student.linkedin || student.linkedin_url).startsWith("http")
+                              ? student.linkedin || student.linkedin_url
+                              : `https://linkedin.com/in/${student.linkedin}`
+                          }
+                          target="_blank"
+                          rel="noreferrer"
+                          className="platform-chip"
+                        >
+                          <LinkedinIcon size={12} /> LinkedIn
+                        </a>
+                      )}
+                      {!student.leetcode &&
+                        !student.leetcode_url &&
+                        !student.github &&
+                        !student.github_url &&
+                        !student.codechef &&
+                        !student.codechef_url &&
+                        !student.linkedin &&
+                        !student.linkedin_url && (
+                          <span className="no-platforms-label">No profiles linked</span>
                         )}
-                      </td>
+                    </div>
+                  </div>
 
-                      <td data-label="Platforms">
-                        <div className="platform-chips-container">
-                          {(student.leetcode || student.leetcode_url) && (
-                            <a
-                              href={
-                                (student.leetcode || student.leetcode_url).startsWith("http")
-                                  ? student.leetcode || student.leetcode_url
-                                  : `https://leetcode.com/u/${student.leetcode}`
-                              }
-                              target="_blank"
-                              rel="noreferrer"
-                              className="platform-chip"
-                            >
-                              <Code2 size={12} /> LeetCode
-                            </a>
-                          )}
-                          {(student.github || student.github_url) && (
-                            <a
-                              href={
-                                (student.github || student.github_url).startsWith("http")
-                                  ? student.github || student.github_url
-                                  : `https://github.com/${student.github}`
-                              }
-                              target="_blank"
-                              rel="noreferrer"
-                              className="platform-chip"
-                            >
-                              <GithubIcon size={12} /> GitHub
-                            </a>
-                          )}
-                          {(student.codechef || student.codechef_url) && (
-                            <a
-                              href={
-                                (student.codechef || student.codechef_url).startsWith("http")
-                                  ? student.codechef || student.codechef_url
-                                  : `https://www.codechef.com/users/${student.codechef}`
-                              }
-                              target="_blank"
-                              rel="noreferrer"
-                              className="platform-chip"
-                            >
-                              <Code2 size={12} /> CodeChef
-                            </a>
-                          )}
-                          {(student.linkedin || student.linkedin_url) && (
-                            <a
-                              href={
-                                (student.linkedin || student.linkedin_url).startsWith("http")
-                                  ? student.linkedin || student.linkedin_url
-                                  : `https://linkedin.com/in/${student.linkedin}`
-                              }
-                              target="_blank"
-                              rel="noreferrer"
-                              className="platform-chip"
-                            >
-                              <LinkedinIcon size={12} /> LinkedIn
-                            </a>
-                          )}
-                          {!student.leetcode &&
-                            !student.leetcode_url &&
-                            !student.github &&
-                            !student.github_url &&
-                            !student.codechef &&
-                            !student.codechef_url &&
-                            !student.linkedin &&
-                            !student.linkedin_url && (
-                              <span className="no-platforms-label">No profiles linked</span>
-                            )}
-                        </div>
-                      </td>
-
-                      <td data-label="Actions" className="text-right">
-                        <div className="actions-cell">
-                          <button
-                            className="btn-secondary btn-sm"
-                            onClick={() => handleOpenStatsModal(student)}
-                          >
-                            <ExternalLink size={14} /> View Stats
-                          </button>
-                          <button
-                            className="btn-danger btn-sm"
-                            disabled={actionLoadingId === studentId}
-                            onClick={() => handleUnassignStudent(studentId)}
-                          >
-                            {actionLoadingId === studentId ? (
-                              <RefreshCw size={14} className="spin-icon" />
-                            ) : (
-                              <Trash2 size={14} />
-                            )}
-                            Unassign
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+                  <div className="actions-cell assigned-card-actions">
+                    <button
+                      className="btn-secondary btn-sm"
+                      onClick={() => handleOpenStatsModal(student)}
+                    >
+                      <ExternalLink size={14} /> View Stats
+                    </button>
+                    <button
+                      className="btn-danger btn-sm"
+                      disabled={actionLoadingId === studentId}
+                      onClick={() => handleUnassignStudent(studentId)}
+                    >
+                      {actionLoadingId === studentId ? (
+                        <RefreshCw size={14} className="spin-icon" />
+                      ) : (
+                        <Trash2 size={14} />
+                      )}
+                      Unassign
+                    </button>
+                  </div>
+                </article>
+              );
+            })
+          )}
         </div>
 
         {/* Pagination Bar */}
@@ -1115,29 +1109,32 @@ export default function Assigned({ onOpenExceptions }) {
             </div>
 
             <div className="modal-filters">
-              <div className="search-box">
+              <div className="search-box site-search">
                 <Search size={16} className="text-muted" />
                 <input
                   type="text"
                   placeholder="Filter unassigned students..."
+                  className="site-search-field"
+                  aria-label="Search unassigned students"
                   value={modalSearch}
                   onChange={(e) => setModalSearch(e.target.value)}
                 />
               </div>
 
-              <div className="filter-box">
+              <div className="filter-box site-filter">
                 <Users size={16} className="text-muted" />
-                <select
+                <StyledSelect
+                  label="Filter unassigned students by squad"
                   value={modalSquadFilter}
-                  onChange={(e) => setModalSquadFilter(e.target.value)}
-                >
-                  <option value="all">Filter by Squad...</option>
-                  {safeMentorSquads.map((squadId) => (
-                    <option key={squadId} value={squadId}>
-                      Squad {squadId}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setModalSquadFilter}
+                  options={[
+                    { value: "all", label: "Filter by Squad..." },
+                    ...safeMentorSquads.map((squadId) => ({
+                      value: String(squadId),
+                      label: `Squad ${squadId}`,
+                    })),
+                  ]}
+                />
               </div>
             </div>
 
