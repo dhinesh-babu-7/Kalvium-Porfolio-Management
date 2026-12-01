@@ -79,6 +79,33 @@ export async function saveSquad(squads) {
   }
 }
 
+export async function getEmailNotificationPreference() {
+  const token = await jwt();
+  if (!token) {
+    throw new Error("No active session found. Please sign in again.");
+  }
+
+  const response = await apiClient.get(
+    "/mentor/dashboard/email-notification-preference",
+    { headers: { Authorization: `Bearer ${token}` } }
+  );
+  return response.data.email_daily_report_enabled;
+}
+
+export async function saveEmailNotificationPreference(enabled) {
+  const token = await jwt();
+  if (!token) {
+    throw new Error("No active session found. Please sign in again.");
+  }
+
+  const response = await apiClient.put(
+    "/mentor/dashboard/email-notification-preference",
+    { enabled },
+    { headers: { Authorization: `Bearer ${token}` } }
+  );
+  return response.data.email_daily_report_enabled;
+}
+
 // ==========================================
 // STUDENT MANAGEMENT & STATS
 // ==========================================

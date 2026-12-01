@@ -280,6 +280,57 @@ router.get("/getsquadsOverview", requireAuth, requireMentor, async (req, res) =>
   }
 });
 
+router.get("/email-notification-preference", requireAuth, requireMentor, async (req, res) => {
+  try {
+    const { data, error } = await req.authedSupabase
+      .from("profiles")
+      .select("email_daily_report_enabled")
+      .eq("user_id", req.user.id)
+      .maybeSingle();
+
+    if (error) {
+      console.error("Fetch email notification preference error:", error);
+      return res.status(500).json({ error: "Failed to fetch email preference." });
+    }
+
+    return res.status(200).json({
+      email_daily_report_enabled: data?.email_daily_report_enabled ?? true,
+    });
+  } catch (error) {
+    console.error("Fetch email notification preference error:", error);
+    return res.status(500).json({ error: "Failed to fetch email preference." });
+  }
+});
+
+router.put("/email-notification-preference", requireAuth, requireMentor, async (req, res) => {
+  try {
+    const { enabled } = req.body || {};
+    if (typeof enabled !== "boolean") {
+      return res.status(400).json({ error: "enabled must be a boolean." });
+    }
+
+    const { data, error } = await req.authedSupabase
+      .from("profiles")
+      .update({ email_daily_report_enabled: enabled })
+      .eq("user_id", req.user.id)
+      .select("email_daily_report_enabled")
+      .maybeSingle();
+
+    if (error) {
+      console.error("Update email notification preference error:", error);
+      return res.status(500).json({ error: "Failed to save email preference." });
+    }
+    if (!data) {
+      return res.status(404).json({ error: "Mentor profile not found." });
+    }
+
+    return res.status(200).json(data);
+  } catch (error) {
+    console.error("Update email notification preference error:", error);
+    return res.status(500).json({ error: "Failed to save email preference." });
+  }
+});
+
 router.get("/getsquads", requireAuth, requireMentor, async (req, res) => {
   try {
     const mentorUserId = req.user.id;

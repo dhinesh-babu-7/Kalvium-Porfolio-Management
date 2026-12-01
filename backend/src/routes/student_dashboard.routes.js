@@ -197,6 +197,35 @@ router.put("/updateprofile", authRouteLimiter, requireAuth, requireStudent, asyn
     }
 });
 
+router.put("/email-notification-preference", authRouteLimiter, requireAuth, requireStudent, async (req, res) => {
+    try {
+        const { enabled } = req.body || {};
+        if (typeof enabled !== "boolean") {
+            return res.status(400).json({ error: "enabled must be a boolean." });
+        }
+
+        const { data, error } = await req.authedSupabase
+            .from("profiles")
+            .update({ email_inactivity_notifications_enabled: enabled })
+            .eq("user_id", req.user.id)
+            .select("email_inactivity_notifications_enabled")
+            .maybeSingle();
+
+        if (error) {
+            console.error("Update email notification preference error:", error);
+            return res.status(500).json({ error: "Failed to save email preference." });
+        }
+        if (!data) {
+            return res.status(404).json({ error: "Student profile not found." });
+        }
+
+        return res.status(200).json(data);
+    } catch (error) {
+        console.error("Update email notification preference error:", error);
+        return res.status(500).json({ error: "Failed to save email preference." });
+    }
+});
+
 // ==========================================
 // 3. POST GitHub Profile Stats
 // ==========================================
