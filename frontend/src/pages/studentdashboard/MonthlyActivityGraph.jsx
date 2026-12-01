@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { getMyMonthlyActivity } from "../../api/routes/StudentDashboard/monthly";
 import "./monthlyactivity.css";
@@ -44,6 +44,20 @@ export default function MonthlyActivityGraph() {
   const [month, setMonth] = useState(() => currentMonthStr());
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [chartWidth, setChartWidth] = useState(720);
+  const chartRef = useRef(null);
+
+  useEffect(() => {
+    const chart = chartRef.current;
+    if (!chart) return undefined;
+
+    const observer = new ResizeObserver(([entry]) => {
+      const nextWidth = Math.round(entry.contentRect.width);
+      if (nextWidth > 0) setChartWidth(nextWidth);
+    });
+    observer.observe(chart);
+    return () => observer.disconnect();
+  }, [data]);
 
   useEffect(() => {
     let cancelled = false;
@@ -65,7 +79,7 @@ export default function MonthlyActivityGraph() {
   const isCurrentMonth = month === currentMonthStr();
 
   const lineGeom = useMemo(() => {
-    const W = 720;
+    const W = Math.max(320, chartWidth);
     const H = 190;
     const PAD_L = 34;
     const PAD_R = 14;
@@ -115,7 +129,7 @@ export default function MonthlyActivityGraph() {
       path: path.trim(),
       area,
     };
-  }, [days]);
+  }, [days, chartWidth]);
 
   const pill = (label, value, color, textColor) => (
     <span
@@ -131,7 +145,7 @@ export default function MonthlyActivityGraph() {
   );
 
   return (
-    <div className="ma-section">
+    <div className="ma-student-section">
       <div className="ma-header">
         <div className="ma-nav">
           <button
@@ -173,8 +187,19 @@ export default function MonthlyActivityGraph() {
         </div>
       ) : (
         <>
-          <div className="ma-chart-line" role="img" aria-label={`Daily solves line for ${monthLabel(month)}`}>
-            <svg width="100%" viewBox={`0 0 ${lineGeom.W} ${lineGeom.H}`} className="ma-svg" preserveAspectRatio="xMidYMid meet">
+          <div
+            ref={chartRef}
+            className="ma-chart-line"
+            role="img"
+            aria-label={`Daily solves line for ${monthLabel(month)}`}
+          >
+            <svg
+              width="100%"
+              height={lineGeom.H}
+              viewBox={`0 0 ${lineGeom.W} ${lineGeom.H}`}
+              className="ma-svg"
+              preserveAspectRatio="none"
+            >
               <defs>
                 <linearGradient id="maLineFill" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#16a34a" stopOpacity="0.25" />

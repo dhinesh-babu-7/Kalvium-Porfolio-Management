@@ -11,6 +11,7 @@ import ExceptionRequests from "./ExceptionRequests";
 import LeetCodeSessionPanel from "./LeetCodeSessionPanel";
 import PracticeProgress from "./PracticeProgress.jsx";
 import PracticeTopicReviews from "./PracticeTopicReviews.jsx";
+import ThemeToggle from "../../components/ThemeToggle.jsx";
 
 import { getSquads } from "../../api/routes/MentorDashboard/main.js";
 
@@ -86,6 +87,7 @@ const MentorDashboard = ({ profile, isLoading = false }) => {
           </div>
 
           <div className="pm-topbar-actions">
+            <ThemeToggle />
             <Link
               to="/"
               className="pm-home-btn"

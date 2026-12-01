@@ -258,7 +258,8 @@ export default function Students() {
             <input
               type="text"
               placeholder="Search students by name or skill..."
-              className="search-bar"
+              className="search-bar site-search-field"
+              aria-label="Search students by name or skill"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />

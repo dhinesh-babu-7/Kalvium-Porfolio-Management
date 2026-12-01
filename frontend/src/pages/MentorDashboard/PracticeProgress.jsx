@@ -277,12 +277,13 @@ export default function PracticeProgress() {
       </header>
 
       <div className="practice-progress-toolbar">
-        <label className="search-box">
+        <label className="search-box site-search">
           <Search size={17} aria-hidden="true" />
           <span className="sr-only">Search</span>
           <input
             type="search"
             placeholder="Search assigned students..."
+            className="site-search-field"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -311,87 +312,83 @@ export default function PracticeProgress() {
           No assigned students match “{search}”.
         </div>
       ) : (
-        <div className="table-wrapper practice-progress-table-wrapper">
-          <table className="responsive-table practice-progress-table">
-            <thead>
-              <tr>
-                <th>Student</th>
-                <th>Squad</th>
-                <th>Current Belt</th>
-                <th>Belt Progress</th>
-                <th className="text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredStudents.map((student) => {
-                const currentBelt = getCurrentBelt(student);
-                const stats = getBeltStats(student, currentBelt);
-                const assessedLevelSummary = getAssessedLevelSummary(student);
-                const assessedBeltLabel = getAssessedBeltLabel(student);
+        <div className="students-grid practice-progress-grid">
+          {filteredStudents.map((student) => {
+            const currentBelt = getCurrentBelt(student);
+            const stats = getBeltStats(student, currentBelt);
+            const assessedLevelSummary = getAssessedLevelSummary(student);
+            const assessedBeltLabel = getAssessedBeltLabel(student);
+            const studentName = student.name || "Student";
 
-                return (
-                  <tr key={student.student_user_id}>
-                    <td data-label="Student">
-                      <div className="student-profile-cell">
-                        {student.avatar_url ? (
-                          <img src={student.avatar_url} alt="" className="student-avatar-img" />
-                        ) : (
-                          <div className="student-avatar generic-avatar" aria-hidden="true">
-                            {student.name?.charAt(0) || "S"}
-                          </div>
-                        )}
-                        <div className="student-info">
-                          <span className="student-name">{student.name}</span>
-                          <span className="email-text">{student.email || "No email available"}</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td data-label="Squad">
-                      <span className="squad-badge">Squad {student.squad_id || "N/A"}</span>
-                    </td>
-                    <td data-label="Current Belt">
-                      <span className="practice-progress-current-belt">
-                        <BookOpenCheck size={16} />
-                        <span>
-                          <strong>{currentBelt.title}</strong>
-                          <small>{currentBelt.subtitle}</small>
-                          {assessedLevelSummary && (
-                            <small className="practice-progress-assessed-levels">
-                              Assessed {assessedBeltLabel ? `${assessedBeltLabel} · ` : ""}{assessedLevelSummary}
-                            </small>
-                          )}
-                        </span>
+            return (
+              <article
+                className="student-roster-card practice-progress-student-card"
+                key={student.student_user_id}
+              >
+                <div className="student-roster-card-header">
+                  <div className="student-roster-identity">
+                    {student.avatar_url ? (
+                      <img src={student.avatar_url} alt="" className="student-roster-avatar" />
+                    ) : (
+                      <span className="student-roster-avatar student-roster-avatar-fallback">
+                        {studentName.trim().charAt(0).toUpperCase()}
                       </span>
-                    </td>
-                    <td data-label="Belt Progress">
-                      <span className="practice-progress-belt-count">
-                        <span className="practice-progress-belt-track" aria-hidden="true">
-                          <span
-                            style={{
-                              width: `${stats.totalTopics ? (stats.completedTopics / stats.totalTopics) * 100 : 0}%`,
-                            }}
-                          />
-                        </span>
-                        {stats.completedTopics}/{stats.totalTopics} topics
-                      </span>
-                      <span className="practice-progress-solved-count">
-                        {stats.solvedProblems}/{stats.totalProblems} questions solved in {currentBelt.title}
-                      </span>
-                    </td>
-                    <td data-label="Actions" className="text-right">
-                      <button
-                        type="button"
-                        className="btn-secondary btn-sm"
-                        onClick={() => setSelectedStudent(student)}
-                      >
-                        <ExternalLink size={14} /> View Stats
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                    )}
+                    <div className="student-roster-name-block">
+                      <h3>{studentName}</h3>
+                      <p>{student.email || "No email available"}</p>
+                    </div>
+                  </div>
+                  <span className="squad-badge">Squad {student.squad_id || "N/A"}</span>
+                </div>
+
+                <div className="practice-progress-current-belt">
+                  <div className="practice-progress-belt-icon">
+                    <BookOpenCheck size={20} />
+                  </div>
+                  <span>
+                    <strong>{currentBelt.title}</strong>
+                    <small>{currentBelt.subtitle}</small>
+                    {assessedLevelSummary && (
+                      <small className="practice-progress-assessed-levels">
+                        Assessed {assessedBeltLabel ? `${assessedBeltLabel} · ` : ""}{assessedLevelSummary}
+                      </small>
+                    )}
+                  </span>
+                </div>
+
+                <div className="practice-progress-card-progress">
+                  <div className="practice-progress-card-progress-heading">
+                    <span>Topic progress</span>
+                    <strong>{stats.completedTopics}/{stats.totalTopics}</strong>
+                  </div>
+                  <span className="practice-progress-belt-track" aria-hidden="true">
+                    <span
+                      style={{
+                        width: `${stats.totalTopics ? (stats.completedTopics / stats.totalTopics) * 100 : 0}%`,
+                      }}
+                    />
+                  </span>
+                  <span className="practice-progress-solved-count">
+                    {stats.solvedProblems}/{stats.totalProblems} questions solved in {currentBelt.title}
+                  </span>
+                </div>
+
+                <div className="practice-progress-card-footer">
+                  <span className={stats.completed ? "practice-progress-complete-label" : "practice-progress-in-progress-label"}>
+                    {stats.completed ? "Belt completed" : "In progress"}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    onClick={() => setSelectedStudent(student)}
+                  >
+                    <ExternalLink size={14} /> View Stats
+                  </button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
 
