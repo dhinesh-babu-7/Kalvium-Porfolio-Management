@@ -104,12 +104,9 @@ function getCurrentBelt(student) {
     .filter((level) => Number.isInteger(level) && level >= 1 && level <= BELTS.length)
     .reduce((highest, level) => Math.max(highest, level), 0);
 
-  if (assessedBeltLevel > 0) {
-    return BELTS[assessedBeltLevel - 1];
-  }
-
   const topicProgress = getTopicProgress(student);
   return BELTS.find((belt) =>
+    belt.id > assessedBeltLevel &&
     !belt.topics.every((topic) => topicProgress[topic.id]?.completed === true)
   ) || BELTS[BELTS.length - 1];
 }
@@ -119,15 +116,6 @@ function getAssessedLevelSummary(student) {
   return Object.entries(levels)
     .map(([language, level]) => `${language}: ${String(level)}`)
     .join(" · ");
-}
-
-function getAssessedBeltLabel(student) {
-  const levels = getFinalBeltLevels(student);
-  const highest = Object.values(levels)
-    .map(Number)
-    .filter((level) => Number.isInteger(level) && level >= 1 && level <= BELTS.length)
-    .reduce((max, level) => Math.max(max, level), 0);
-  return highest ? BELTS[highest - 1].title : "";
 }
 
 function StudentPracticeStats({ student, belt, onClose }) {
@@ -312,26 +300,63 @@ export default function PracticeProgress() {
           No assigned students match “{search}”.
         </div>
       ) : (
-        <div className="students-grid practice-progress-grid">
-          {filteredStudents.map((student) => {
-            const currentBelt = getCurrentBelt(student);
-            const stats = getBeltStats(student, currentBelt);
-            const assessedLevelSummary = getAssessedLevelSummary(student);
-            const assessedBeltLabel = getAssessedBeltLabel(student);
-            const studentName = student.name || "Student";
+        <div className="table-wrapper practice-progress-table-wrapper">
+          <table className="responsive-table practice-progress-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Squad</th>
+                <th>Current Belt</th>
+                <th>Belt Progress</th>
+                <th className="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredStudents.map((student) => {
+                const currentBelt = getCurrentBelt(student);
+                const stats = getBeltStats(student, currentBelt);
 
-            return (
-              <article
-                className="student-roster-card practice-progress-student-card"
-                key={student.student_user_id}
-              >
-                <div className="student-roster-card-header">
-                  <div className="student-roster-identity">
-                    {student.avatar_url ? (
-                      <img src={student.avatar_url} alt="" className="student-roster-avatar" />
-                    ) : (
-                      <span className="student-roster-avatar student-roster-avatar-fallback">
-                        {studentName.trim().charAt(0).toUpperCase()}
+                return (
+                  <tr key={student.student_user_id}>
+                    <td data-label="Student">
+                      <div className="student-profile-cell">
+                        {student.avatar_url ? (
+                          <img src={student.avatar_url} alt="" className="student-avatar-img" />
+                        ) : (
+                          <div className="student-avatar generic-avatar" aria-hidden="true">
+                            {student.name?.charAt(0) || "S"}
+                          </div>
+                        )}
+                        <div className="student-info">
+                          <span className="student-name">{student.name}</span>
+                          <span className="email-text">{student.email || "No email available"}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td data-label="Squad">
+                      <span className="squad-badge">Squad {student.squad_id || "N/A"}</span>
+                    </td>
+                    <td data-label="Current Belt">
+                      <span className="practice-progress-current-belt">
+                        <BookOpenCheck size={16} />
+                        <span>
+                          <strong>{currentBelt.title}</strong>
+                        </span>
+                      </span>
+                    </td>
+                    <td data-label="Belt Progress">
+                      <span className="practice-progress-belt-count">
+                        <span className="practice-progress-belt-track" aria-hidden="true">
+                          <span
+                            style={{
+                              width: `${stats.totalTopics ? (stats.completedTopics / stats.totalTopics) * 100 : 0}%`,
+                            }}
+                          />
+                        </span>
+                        {stats.completedTopics}/{stats.totalTopics} topics
+                      </span>
+                      <span className="practice-progress-solved-count">
+                        {stats.solvedProblems}/{stats.totalProblems} questions solved in {currentBelt.title}
                       </span>
                     )}
                     <div className="student-roster-name-block">

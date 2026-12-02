@@ -24,7 +24,7 @@ This document explains the module structure and implementation patterns used by 
 - [backend/src/routes/public.routes.js](../backend/src/routes/public.routes.js): public profile, project, achievement, and leaderboard data
 - [backend/src/routes/student_dashboard.routes.js](../backend/src/routes/student_dashboard.routes.js): student profile, project, achievement, and stat endpoints
 - [backend/src/routes/mentor_dashboard.routes.js](../backend/src/routes/mentor_dashboard.routes.js): mentor overview, squad, and review logic
-- [backend/src/routes/cron.routes.js](../backend/src/routes/cron.routes.js): scheduled review processing and leaderboard suspension handling
+- [backend/src/routes/cron.routes.js](../backend/src/routes/cron.routes.js): scheduled review processing, leaderboard suspension handling, and email delivery
 
 ## 3. Frontend responsibilities
 
@@ -94,6 +94,7 @@ These routes use the Supabase public client and are intentionally limited in the
 
 - GET /student/dashboard/profile
 - PUT /student/dashboard/updateprofile
+- PUT /student/dashboard/email-notification-preference
 - POST /student/dashboard/github
 - POST /student/dashboard/leetcode
 - GET /student/dashboard/projects
@@ -117,6 +118,8 @@ These routes enforce:
 - student assignment and overview aggregation
 - LeetCode activity normalization across leaderboard data
 - mentor review queue logic and status updates
+- GET /mentor/dashboard/email-notification-preference
+- PUT /mentor/dashboard/email-notification-preference
 
 This file also includes the normalizer that converts raw activity fields into a consistent student activity shape and filters suspended students out of the public mentor overview data.
 
@@ -154,6 +157,10 @@ Representative fields include:
 - is_leetcode_active
 - total_solved
 - last_solved_at
+- email_daily_report_enabled (boolean; defaults to true)
+- email_inactivity_notifications_enabled (boolean; defaults to true)
+
+The two email preference fields are stored on each user's `profiles` row. Existing deployments must add these boolean fields with a default of true before deploying the preference-aware API and scheduled email jobs.
 
 ## 6. Validation and error handling
 
@@ -187,7 +194,11 @@ The current product behavior is:
 - mentors can review the queue and resolve the flag
 - the frontend surfaces pending-review status to the student
 
-## 8. Implementation notes
+## 8. Email notification preferences
+
+The student dashboard updates `email_inactivity_notifications_enabled` through the student-only preference endpoint. The mentor dashboard reads and updates `email_daily_report_enabled` through mentor-only endpoints. Both endpoints validate a boolean value and limit changes to the authenticated user's profile. Scheduled jobs in `cron.routes.js` skip delivery when the recipient's corresponding preference is false; missing values retain the enabled default.
+
+## 9. Implementation notes
 
 ### Rate limiting
 The backend uses express-rate-limit for:
@@ -201,7 +212,7 @@ The server config in [backend/src/index.js](../backend/src/index.js) allows loca
 ### Dead-end UX
 The app intentionally renders custom fallback experiences for missing students, missing projects, and invalid route matches instead of leaving the user on a browser-default page.
 
-## 9. Extension points
+## 10. Extension points
 
 The current implementation is ready for further feature growth in areas such as:
 - richer mentor analytics

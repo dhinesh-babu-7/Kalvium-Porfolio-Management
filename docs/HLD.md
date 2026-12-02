@@ -31,6 +31,7 @@ The frontend focuses on portfolio browsing, auth routing, and role-based dashboa
 ### Data and identity layer
 - Supabase is the primary authentication and database provider
 - Core tables include profiles, project_details, achievements, mentor_squads, and leetcode_leaderboard
+- The profiles table stores each user's email notification preferences
 - Role claims are stored in app metadata for authorization decisions
 
 ### External integrations
@@ -62,6 +63,12 @@ The frontend focuses on portfolio browsing, auth routing, and role-based dashboa
 3. The mentor can view squad overview, assigned students, and review queue states.
 4. The backend loads mentor-only data from mentor_squads and profile-derived activity tables.
 
+### Email notification preference flow
+1. A student or mentor changes their role-specific email preference in dashboard settings.
+2. The dashboard sends the preference to an authenticated, role-protected backend endpoint.
+3. The backend updates that user's preference in their profiles row.
+4. Scheduled email processing checks the stored preference before sending a student inactivity reminder or mentor daily squad report. Preferences default to enabled.
+
 ### Review and suspension flow
 1. Suspicious rapid LeetCode solve patterns are detected by cron or review processing logic.
 2. The student is marked pending-review and temporarily excluded from public leaderboard visibility.
@@ -88,6 +95,7 @@ Frontend route guards / dashboards
           +--> LeetCode GraphQL API
           |
           +--> Review and leaderboard cron logic
+          +--> Scheduled email notifications (preference-aware)
 ```
 
 ## 6. Security model

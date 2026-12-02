@@ -132,7 +132,7 @@ const MentorDashboard = ({ profile, isLoading = false }) => {
           )}
 
           {activeNav === "Settings" && (
-            <SettingsContent profile={profile} />
+            <SettingsContent />
           )}
 
           {activeNav === "LeetCode" && (
