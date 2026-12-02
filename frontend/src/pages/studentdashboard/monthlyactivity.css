@@ -1,24 +1,30 @@
 /* Monthly consistency graph (student dashboard) */
-.ma-section {
+.ma-student-section {
+  min-width: 0;
+  width: 100%;
   margin-top: 20px;
-  padding-top: 4px;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
 }
 
-.ma-header {
+.ma-student-section .ma-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 12px;
 }
 
-.ma-nav {
+.ma-student-section .ma-nav {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.ma-nav-btn {
+.ma-student-section .ma-nav-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -31,23 +37,23 @@
   cursor: pointer;
 }
 
-.ma-nav-btn:disabled {
+.ma-student-section .ma-nav-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 
-.ma-nav-btn:not(:disabled):hover {
+.ma-student-section .ma-nav-btn:not(:disabled):hover {
   background: #f8fafc;
 }
 
-.ma-month-title {
+.ma-student-section .ma-month-title {
   font-size: 14px;
   font-weight: 600;
   color: #1e293b;
   white-space: nowrap;
 }
 
-.ma-current-tag {
+.ma-student-section .ma-current-tag {
   font-size: 10px;
   font-weight: 600;
   color: #16a34a;
@@ -56,15 +62,15 @@
   letter-spacing: 0.4px;
 }
 
-.ma-summary {
+.ma-student-section .ma-summary {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 12px;
+  justify-content: flex-end;
 }
 
-.ma-pill {
+.ma-student-section .ma-pill {
   font-size: 12px;
   font-weight: 700;
   padding: 4px 10px;
@@ -72,7 +78,7 @@
   border: 1px solid;
 }
 
-.ma-loader {
+.ma-student-section .ma-loader {
   display: flex;
   justify-content: center;
   gap: 8px;
@@ -82,8 +88,8 @@
   font-size: 13px;
 }
 
-.ma-empty,
-.ma-hint {
+.ma-student-section .ma-empty,
+.ma-student-section .ma-hint {
   font-size: 13px;
   color: #64748b;
   padding: 16px 12px;
@@ -93,49 +99,52 @@
   text-align: center;
 }
 
-.ma-hint {
+.ma-student-section .ma-hint {
   margin-top: 10px;
   font-size: 12px;
 }
 
-.ma-chart-line {
+.ma-student-section .ma-chart-line {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
   padding: 12px 10px 8px;
   border: 1px solid #f1f5f9;
   border-radius: 12px;
   background: #fbfdff;
 }
 
-.ma-svg {
+.ma-student-section .ma-svg {
   width: 100%;
-  height: auto;
+  height: 190px;
   display: block;
 }
 
-.ma-grid {
+.ma-student-section .ma-grid {
   stroke: #eef2f7;
   stroke-width: 1;
 }
 
-.ma-tick {
+.ma-student-section .ma-tick {
   font-size: 10px;
   fill: #94a3b8;
   font-weight: 600;
 }
 
-.ma-exc-band {
+.ma-student-section .ma-exc-band {
   stroke: #f59e0b;
   stroke-width: 2;
   stroke-dasharray: 4 3;
   opacity: 0.55;
 }
 
-.ma-point-label {
+.ma-student-section .ma-point-label {
   font-size: 10px;
   fill: #15803d;
   font-weight: 800;
 }
 
-.ma-line-sample {
+.ma-student-section .ma-line-sample {
   width: 22px;
   height: 3px;
   border-radius: 2px;
@@ -143,7 +152,7 @@
   display: inline-block;
 }
 
-.ma-legend {
+.ma-student-section .ma-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
@@ -152,25 +161,52 @@
   color: #64748b;
 }
 
-.ma-legend span {
+.ma-student-section .ma-legend span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-.ma-dot {
+.ma-student-section .ma-dot {
   width: 10px;
   height: 10px;
   border-radius: 3px;
   display: inline-block;
 }
 
-.ma-dot-green { background: #16a34a; }
-.ma-dot-blue { background: #2563eb; }
-.ma-dot-grey { background: #e2e8f0; }
-.ma-dot-amber { background: #f59e0b; }
+.ma-student-section .ma-dot-green { background: #16a34a; }
+.ma-student-section .ma-dot-blue { background: #2563eb; }
+.ma-student-section .ma-dot-grey { background: #e2e8f0; }
+.ma-student-section .ma-dot-amber { background: #f59e0b; }
 
 @media (max-width: 640px) {
-  .ma-section { margin-top: 16px; }
-  .ma-svg { min-height: 160px; }
+  .ma-student-section {
+    margin-top: 16px;
+    padding: 12px;
+  }
+
+  .ma-student-section .ma-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ma-student-section .ma-summary {
+    justify-content: flex-start;
+  }
+
+  .ma-student-section .ma-pill {
+    font-size: 11px;
+  }
+
+  .ma-student-section .ma-svg {
+    height: 170px;
+  }
+
+  .ma-student-section .ma-point-label {
+    display: none;
+  }
+
+  .ma-student-section .ma-legend {
+    gap: 8px 12px;
+  }
 }

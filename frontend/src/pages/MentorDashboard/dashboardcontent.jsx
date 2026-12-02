@@ -194,20 +194,22 @@ const DashboardContent = ({ onViewStudents }) => {
         </a>
       </div>
 
-      {/* Student Roster Table Section */}
+      {/* Student Roster Grid */}
       <section id="students-section" className="students-section">
         <div className="students-section-header">
           <div>
             <h2>Student Roster</h2>
-            <p>Click on any student name to view coding profiles and live stats.</p>
+            <p>Review LeetCode progress and open a student's coding profiles.</p>
           </div>
 
           <div className="students-controls">
-            <div className="search-box">
+            <div className="search-box site-search">
               <Search size={16} className="search-icon" />
               <input
                 type="text"
                 placeholder="Search name, email, or title..."
+                className="site-search-field"
+                aria-label="Search students"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -232,68 +234,96 @@ const DashboardContent = ({ onViewStudents }) => {
           </div>
         </div>
 
-        {/* Table View */}
         {isLoading ? (
-          <div className="table-skeleton">
-            <div className="skeleton skeleton-row" />
-            <div className="skeleton skeleton-row" />
-            <div className="skeleton skeleton-row" />
+          <div className="students-grid">
+            {[0, 1, 2].map((item) => (
+              <div className="student-roster-card student-roster-skeleton" key={item}>
+                <div className="skeleton skeleton-avatar" />
+                <div className="skeleton skeleton-row" />
+                <div className="skeleton skeleton-row" />
+              </div>
+            ))}
           </div>
         ) : filteredStudents.length > 0 ? (
-          <div className="table-container">
-            <table className="students-table">
-              <thead>
-                <tr>
-                  <th>Student Name</th>
-                  <th>Squad</th>
-                  <th>Role / Title</th>
-                  <th>Kalvium Email</th>
-                  <th className="text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredStudents.map((student) => (
-                  <tr key={student.id || student.user_id}>
-                    <td>
-                      <button
-                        type="button"
-                        className="table-student-name"
-                        onClick={() => setSelectedStudent(student)}
-                      >
-                        {student.name}
-                      </button>
-                    </td>
-                    <td>
-                      {student.squad_id ? (
-                        <span className="squad-badge">Squad {student.squad_id}</span>
+          <div className="students-grid">
+            {filteredStudents.map((student) => {
+              const hasLeetCode = Boolean(student.leetcode);
+              const hasLeetCodeStats =
+                student.easy_solved !== undefined ||
+                student.easySolved !== undefined ||
+                student.medium_solved !== undefined ||
+                student.mediumSolved !== undefined ||
+                student.hard_solved !== undefined ||
+                student.hardSolved !== undefined;
+              const isActive = Boolean(student.is_leetcode_active);
+              const studentName = student.name || "Student";
+              const solvedCount = (value) =>
+                hasLeetCode && hasLeetCodeStats ? Number(value) || 0 : "—";
+
+              return (
+                <article className="student-roster-card" key={student.id || student.user_id}>
+                  <div className="student-roster-card-header">
+                    <div className="student-roster-identity">
+                      {student.avatar_url ? (
+                        <img
+                          src={student.avatar_url}
+                          alt=""
+                          className="student-roster-avatar"
+                        />
                       ) : (
-                        <span className="text-muted">—</span>
+                        <span className="student-roster-avatar student-roster-avatar-fallback">
+                          {studentName.trim().charAt(0).toUpperCase()}
+                        </span>
                       )}
-                    </td>
-                    <td>{student.title || <span className="text-muted">—</span>}</td>
-                    <td>
-                      {student.kalvium_email || student.personal_email ? (
-                        <div className="table-email">
-                          <Mail size={13} />
-                          <span>{student.kalvium_email || student.personal_email}</span>
-                        </div>
-                      ) : (
-                        <span className="text-muted">—</span>
-                      )}
-                    </td>
-                    <td className="text-right">
-                      <button
-                        type="button"
-                        className="table-action-btn"
-                        onClick={() => setSelectedStudent(student)}
-                      >
-                        View Stats & Links
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      <div className="student-roster-name-block">
+                        <h3>{studentName}</h3>
+                        <p>{student.title || "Student"}</p>
+                      </div>
+                    </div>
+                    <span
+                      className={`student-active-status ${!hasLeetCode ? "is-unlinked" : isActive ? "is-active" : "is-inactive"}`}
+                    >
+                      <span className="student-active-indicator" />
+                      {!hasLeetCode ? "Not linked" : isActive ? "Active" : "Inactive"}
+                    </span>
+                  </div>
+
+                  <p className="student-roster-email">
+                    {student.kalvium_email || student.personal_email || "No email available"}
+                  </p>
+
+                  <div className="student-leetcode-stats" aria-label="LeetCode problems solved">
+                    <div>
+                      <span>Easy</span>
+                      <strong>{solvedCount(student.easy_solved ?? student.easySolved)}</strong>
+                    </div>
+                    <div>
+                      <span>Medium</span>
+                      <strong>{solvedCount(student.medium_solved ?? student.mediumSolved)}</strong>
+                    </div>
+                    <div>
+                      <span>Hard</span>
+                      <strong>{solvedCount(student.hard_solved ?? student.hardSolved)}</strong>
+                    </div>
+                  </div>
+
+                  <div className="student-roster-card-footer">
+                    {student.squad_id ? (
+                      <span className="squad-badge">Squad {student.squad_id}</span>
+                    ) : (
+                      <span className="student-roster-unassigned">No squad</span>
+                    )}
+                    <button
+                      type="button"
+                      className="table-action-btn"
+                      onClick={() => setSelectedStudent(student)}
+                    >
+                      View Stats & Links
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         ) : (
           <div className="empty-students-state">

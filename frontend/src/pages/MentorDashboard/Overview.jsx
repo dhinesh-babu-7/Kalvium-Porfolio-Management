@@ -5,6 +5,7 @@ import {
   Layers, X, RefreshCw, AlertCircle, ChevronLeft, ChevronRight, Clock,
   Calendar, FileCode2, Globe, Link2, Download, BadgeCheck,
 } from "lucide-react";
+import StyledSelect from "./StyledSelect";
 
 import { getsquadsOverview } from "../../api/routes/MentorDashboard/main.js";
 import { getGithubStats, getLeetcodeStats, getAllStudents } from "../../api/routes/Public/StudentInfo.js";
@@ -480,30 +481,46 @@ export default function Overview() {
         {/* Search & Squad Toolbar */}
         <div className="content-toolbar">
           <div className="toolbar-left">
-            <div className="search-box">
+            <div className="search-box site-search">
               <Search size={18} className="text-muted" />
-              <input type="text" placeholder="Search name, email, handle or squad..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} disabled={loading} />
+              <input type="text" placeholder="Search name, email, handle or squad..." className="site-search-field" aria-label="Search students" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} disabled={loading} />
             </div>
 
-            <div className="filter-box">
+            <div className="filter-box site-filter">
               <Filter size={18} className="text-muted" />
-              <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} disabled={loading}>
-                <option value="all">All Statuses</option>
-                <option value="active">Active (Last 7 Days)</option>
-                <option value="1day_inactive">1-6 Day Inactive</option>
-                <option value="inactive">Inactive (&gt; 7 Days)</option>
-                <option value="request_accepted">Request accepted</option>
-              </select>
+              <StyledSelect
+                label="Filter by activity status"
+                value={filterStatus}
+                onChange={setFilterStatus}
+                disabled={loading}
+                options={[
+                  { value: "all", label: "All Statuses" },
+                  { value: "active", label: "Active (Last 7 Days)" },
+                  { value: "1day_inactive", label: "1-6 Day Inactive" },
+                  { value: "inactive", label: "Inactive (> 7 Days)" },
+                  { value: "request_accepted", label: "Request accepted" },
+                ]}
+              />
             </div>
 
-            <div className="filter-box">
+            <div className="filter-box site-filter">
               <Layers size={18} className="text-muted" />
-              <select value={selectedSquad} onChange={(e) => setSelectedSquad(e.target.value)} disabled={loading}>
-                <option value="all">All Squads {loading ? "" : `(${currentSquadsCount})`}</option>
-                {availableSquads.map((sq) => (
-                  <option key={sq} value={sq}>Squad {sq}</option>
-                ))}
-              </select>
+              <StyledSelect
+                label="Filter by squad"
+                value={selectedSquad}
+                onChange={setSelectedSquad}
+                disabled={loading}
+                options={[
+                  {
+                    value: "all",
+                    label: `All Squads ${loading ? "" : `(${currentSquadsCount})`}`,
+                  },
+                  ...availableSquads.map((sq) => ({
+                    value: String(sq),
+                    label: `Squad ${sq}`,
+                  })),
+                ]}
+              />
             </div>
 
             {/* Export to Excel Button */}

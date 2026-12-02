@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import "./Navbar.css";
 import { ArrowRight, Menu, X } from "lucide-react";
 import logo from "../assets/kalvium-logo.svg";
+import ThemeToggle from "./ThemeToggle";
 import { useUserRole } from "../hooks/useAuthStatus";
 import { MENTOR_HOME, STUDENT_HOME } from "./AuthGate";
 
@@ -49,7 +50,6 @@ function Navbar() {
                     </NavLink>
                 </div>
 
-                
                 <button
                     className="mobile-menu-btn"
                     onClick={toggleMenu}
@@ -88,6 +88,9 @@ function Navbar() {
                                 {loading ? "Loading..." : isAuthenticated ? "Dashboard" : "Login"}
                                 <ArrowRight size={16} className="login-icon" />
                             </a>
+                        </li>
+                        <li className="theme-toggle-item">
+                            <ThemeToggle className="public-theme-toggle" />
                         </li>
                     </ul>
                 </nav>

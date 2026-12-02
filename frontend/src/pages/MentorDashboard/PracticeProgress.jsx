@@ -265,12 +265,13 @@ export default function PracticeProgress() {
       </header>
 
       <div className="practice-progress-toolbar">
-        <label className="search-box">
+        <label className="search-box site-search">
           <Search size={17} aria-hidden="true" />
           <span className="sr-only">Search</span>
           <input
             type="search"
             placeholder="Search assigned students..."
+            className="site-search-field"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -357,21 +358,62 @@ export default function PracticeProgress() {
                       <span className="practice-progress-solved-count">
                         {stats.solvedProblems}/{stats.totalProblems} questions solved in {currentBelt.title}
                       </span>
-                    </td>
-                    <td data-label="Actions" className="text-right">
-                      <button
-                        type="button"
-                        className="btn-secondary btn-sm"
-                        onClick={() => setSelectedStudent(student)}
-                      >
-                        <ExternalLink size={14} /> View Stats
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                    )}
+                    <div className="student-roster-name-block">
+                      <h3>{studentName}</h3>
+                      <p>{student.email || "No email available"}</p>
+                    </div>
+                  </div>
+                  <span className="squad-badge">Squad {student.squad_id || "N/A"}</span>
+                </div>
+
+                <div className="practice-progress-current-belt">
+                  <div className="practice-progress-belt-icon">
+                    <BookOpenCheck size={20} />
+                  </div>
+                  <span>
+                    <strong>{currentBelt.title}</strong>
+                    <small>{currentBelt.subtitle}</small>
+                    {assessedLevelSummary && (
+                      <small className="practice-progress-assessed-levels">
+                        Assessed {assessedBeltLabel ? `${assessedBeltLabel} · ` : ""}{assessedLevelSummary}
+                      </small>
+                    )}
+                  </span>
+                </div>
+
+                <div className="practice-progress-card-progress">
+                  <div className="practice-progress-card-progress-heading">
+                    <span>Topic progress</span>
+                    <strong>{stats.completedTopics}/{stats.totalTopics}</strong>
+                  </div>
+                  <span className="practice-progress-belt-track" aria-hidden="true">
+                    <span
+                      style={{
+                        width: `${stats.totalTopics ? (stats.completedTopics / stats.totalTopics) * 100 : 0}%`,
+                      }}
+                    />
+                  </span>
+                  <span className="practice-progress-solved-count">
+                    {stats.solvedProblems}/{stats.totalProblems} questions solved in {currentBelt.title}
+                  </span>
+                </div>
+
+                <div className="practice-progress-card-footer">
+                  <span className={stats.completed ? "practice-progress-complete-label" : "practice-progress-in-progress-label"}>
+                    {stats.completed ? "Belt completed" : "In progress"}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    onClick={() => setSelectedStudent(student)}
+                  >
+                    <ExternalLink size={14} /> View Stats
+                  </button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
 
