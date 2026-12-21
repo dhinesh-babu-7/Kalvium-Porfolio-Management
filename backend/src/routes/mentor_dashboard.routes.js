@@ -311,8 +311,13 @@ router.put("/email-notification-preference", requireAuth, requireMentor, async (
 
     const { data, error } = await req.authedSupabase
       .from("profiles")
-      .update({ email_daily_report_enabled: enabled })
-      .eq("user_id", req.user.id)
+      .upsert(
+        {
+          user_id: req.user.id,
+          email_daily_report_enabled: enabled,
+        },
+        { onConflict: "user_id" }
+      )
       .select("email_daily_report_enabled")
       .maybeSingle();
 
@@ -320,10 +325,6 @@ router.put("/email-notification-preference", requireAuth, requireMentor, async (
       console.error("Update email notification preference error:", error);
       return res.status(500).json({ error: "Failed to save email preference." });
     }
-    if (!data) {
-      return res.status(404).json({ error: "Mentor profile not found." });
-    }
-
     return res.status(200).json(data);
   } catch (error) {
     console.error("Update email notification preference error:", error);
